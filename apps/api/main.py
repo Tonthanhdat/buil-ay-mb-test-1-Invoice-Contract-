@@ -16,7 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import Field
+from pydantic import Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from contracts.models import Completed, Contract, Failed, Job, Pending, Receipt, Review
@@ -147,7 +147,7 @@ def folder(sid):
     return ROOT / "sessions" / sid
 
 
-VERSION = "1.0.0"
+VERSION = "1.3.0"
 ACTIONS = json.loads((Path(__file__).parents[1] / "actions.json").read_bytes())
 
 
@@ -301,14 +301,58 @@ def cached(db, cache_key, keys):
     return receipt(row["id"], row["status"])
 
 
+def parse_contract(content):
+    def invalid_contract(message):
+        return HTTPException(
+            422, {"error_code": "ERR_CONTRACT_INVALID", "message": message}
+        )
+
+    try:
+        payload = json.loads(content, parse_float=Decimal)
+    except (ValueError, RecursionError) as exc:
+        raise invalid_contract(
+            "Không đọc được JSON. Kiểm tra cú pháp và mã hóa tệp."
+        ) from exc
+    if not isinstance(payload, dict):
+        raise invalid_contract("Hợp đồng phải là một đối tượng JSON.")
+    rows = payload.get("line_items")
+    if isinstance(rows, list) and rows:
+        # Legacy SOW exports do not carry the API schema version.
+        if any(isinstance(row, dict) and "max_quantity" in row for row in rows):
+            payload.setdefault("schema_version", "1.0")
+        for number, row in enumerate(rows, 1):
+            if not isinstance(row, dict):
+                raise invalid_contract(f"Dòng {number} phải là một đối tượng JSON.")
+            if "qty" not in row and "max_quantity" not in row:
+                raise invalid_contract(f"Dòng {number} thiếu qty hoặc max_quantity.")
+            if "qty" in row and "max_quantity" in row:
+                raise invalid_contract(
+                    f"Dòng {number} chỉ được khai báo qty hoặc max_quantity."
+                )
+    try:
+        return Contract.model_validate(payload)
+    except ValidationError as exc:
+        messages = []
+        for error in exc.errors(include_input=False, include_url=False):
+            loc = error["loc"]
+            prefix = ""
+            if len(loc) >= 2 and loc[0] == "line_items":
+                prefix = f"Dòng {loc[1] + 1}: "
+                if len(loc) >= 4:
+                    is_cap = "max_quantity" in rows[loc[1]]
+                    if (loc[2] == "CappedItem") != is_cap:
+                        continue
+            field = loc[-1]
+            reason = "thiếu" if error["type"] == "missing" else "không hợp lệ"
+            messages.append(f"{prefix}{field} {reason}")
+        raise invalid_contract(
+            ". ".join(messages[:6]) or "Hợp đồng không hợp lệ."
+        ) from exc
+
+
 def enqueue(raw, content, mime):
     start = perf_counter()
-    try:
-        spec = Contract.model_validate(json.loads(content, parse_float=Decimal))
-    except ValueError as exc:
-        raise HTTPException(
-            422, {"error_code": "ERR_CONTRACT_INVALID", "message": str(exc)}
-        ) from exc
+    spec = parse_contract(content)
     canonical = json.dumps(spec.model_dump(mode="json"), sort_keys=True)
     digest = hashlib.sha256(raw)
     digest.update(canonical.encode())

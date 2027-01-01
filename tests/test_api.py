@@ -40,6 +40,8 @@ class Sessions(unittest.TestCase):
     def upload(self):
         raw = self.files["invoice"]
         mime = "image/png" if raw.startswith(b"\x89PNG") else "application/pdf"
+        if raw.startswith(b"\xff\xd8"):
+            mime = "image/jpeg"
         return self.client.post(
             "/sessions",
             files={
@@ -231,6 +233,104 @@ class Sessions(unittest.TestCase):
         with database() as db:
             db.execute("UPDATE logins SET expires=0")
         self.assertEqual(self.client.get("/me").status_code, 401)
+
+    def test_vat_table_with_wrapped_description(self):
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=700, height=640)
+            for y, cells in [
+                (
+                    70,
+                    [
+                        "No.",
+                        "Description",
+                        "Qty",
+                        "UM",
+                        "Net price",
+                        "Net worth",
+                        "VAT [%]",
+                        "Gross",
+                    ],
+                ),
+                (
+                    100,
+                    [
+                        "1.",
+                        "PUMA Runner",
+                        "2,00",
+                        "each",
+                        "19,99",
+                        "39,98",
+                        "10%",
+                        "43,98",
+                    ],
+                ),
+                (115, ["", "XR42 Blue"]),
+                (
+                    140,
+                    [
+                        "2.",
+                        "Lotto Classic Red",
+                        "1,00",
+                        "each",
+                        "30,00",
+                        "30,00",
+                        "10%",
+                        "33,00",
+                    ],
+                ),
+                (170, ["SUMMARY"]),
+                (190, ["Total", "69,98", "7,00", "76,98"]),
+            ]:
+                for x, value in zip((20, 80, 260, 310, 375, 450, 525, 600), cells):
+                    if value:
+                        page.insert_text((x, y), value, fontsize=10)
+            self.files["invoice"] = doc.tobytes()
+        result = self.submit()
+        doc = result["extraction"]
+        first, second = doc["line_items"]
+        self.assertEqual(first["description"], "PUMA Runner XR42 Blue")
+        self.assertEqual(
+            (first["qty"], first["unit_price"], first["line_total"]),
+            ("2.00", "19.99", "39.98"),
+        )
+        self.assertEqual(second["line_total"], "30.00")
+        self.assertEqual(doc["header"]["tax_rate"]["value"], "0.1")
+        self.assertIn("XR42 Blue", first["evidence"]["raw_text"])
+        self.assertGreater(first["evidence"]["bbox"][3], 115 / 640)
+        self.assertEqual(doc["uncertain"], [])
+
+    def test_sow_import(self):
+        from apps.api.main import parse_contract
+        from services.compliance.engine import reconcile
+
+        data = json.loads(self.files["contract"])
+        del data["schema_version"]
+        for row in data["line_items"]:
+            del row["qty"]
+            row["max_quantity"] = None
+        self.files["contract"] = json.dumps(data).encode()
+        session = self.submit()
+        self.assertEqual(session["status"], "COMPLETED")
+        self.assertEqual(
+            [i["code"] for i in session["discrepancies"]], ["PRICE_VARIANCE"]
+        )
+        doc = session["extraction"]
+        doc["line_items"] = [doc["line_items"][0]] * 2
+        for cap, decision in [(None, "PASS"), (5, "PASS"), (4, "PASS"), (3, "REJECT")]:
+            data["line_items"][0]["max_quantity"] = cap
+            contract = parse_contract(json.dumps(data))
+            self.assertEqual(reconcile(doc, contract)["decision"], decision)
+        for field in ("qty", "max_quantity"):
+            data["line_items"][0] = {
+                "description": "private",
+                "unit_price": 1,
+                field: -1,
+            }
+            self.files["contract"] = json.dumps(data).encode()
+            error = self.upload()
+            self.assertEqual(error.status_code, 422)
+            self.assertIn(field, error.json()["message"])
+            self.assertNotIn("private", error.text)
 
     def test_guards(self):
         self.assertEqual(

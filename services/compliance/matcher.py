@@ -5,6 +5,7 @@ import math
 import random
 import re
 import unicodedata
+from .product import attributes, core, missing_detail, missing_product
 from dataclasses import dataclass
 
 from rapidfuzz.fuzz import ratio, token_set_ratio
@@ -142,6 +143,12 @@ class Matcher:
         return parse(text, self.omitted != "normalization")
 
     def compare(self, a, b):
+        if missing_detail(a.original, b.original):
+            return 0.
+        actual, expected = attributes(a.original), attributes(b.original)
+        if any(conflict(x, y) for x, y in zip(actual[:2], expected[:2])):
+            return 0.
+        variant_conflict = any(conflict(x, y) for x, y in zip(actual[2:], expected[2:]))
         if not a.compact or not b.compact or conflict(a.brands, b.brands):
             return 0.
         if a.original == b.original:
@@ -150,19 +157,19 @@ class Matcher:
                 and a.models.isdisjoint(b.models)):
             return 0.
         value = 100 * sigmoid(self.bias + math.sumprod(self.weights, features(a, b)))
-        if conflict(a.sizes, b.sizes) or conflict(a.colors, b.colors):
+        if variant_conflict or conflict(a.sizes, b.sizes) or conflict(a.colors, b.colors):
             # Preserve v1 review when the only difference is a color or size.
             left = a.tokens - a.colors - a.sizes
             right = b.tokens - b.colors - b.sizes
-            return 82. if left and left == right else min(82., value)
+            return 82. if (left and left == right) or (core(a.original) and core(a.original) == core(b.original)) else min(82., value)
         if self.omitted != "attributes" and (conflict(a.capacity, b.capacity)
                                              or a.variants != b.variants):
             return min(82., value)
         return value
 
     def score(self, row, item):
-        if row["sku"] and item.sku:
-            return 100 * int(row["sku"] == item.sku)
+        if missing_product(row, item) or (item.sku and row.get("sku") != item.sku):
+            return 0.
         return self.compare(self.prepare(row["description"]), self.prepare(item.description))
 
     def save(self, path):
@@ -189,17 +196,18 @@ class Catalog:
 
     def __init__(self, matcher, items):
         self.matcher = matcher
-        self.entries = tuple((item.sku, matcher.prepare(item.description)) for item in items)
+        self.entries = tuple((item, matcher.prepare(item.description)) for item in items)
         if not self.entries:
             raise ValueError("At least one candidate is required")
 
     def rank(self, row):
-        sku = row["sku"]
+        sku = row.get("sku")
+        exact = sku and any(item.sku == sku for item, _ in self.entries)
         query = None
         results = []
-        for i, (other, profile) in enumerate(self.entries):
-            if sku and other:
-                value = 100 * int(sku == other)
+        for i, (item, profile) in enumerate(self.entries):
+            if ((exact or item.sku) and sku != item.sku) or missing_product(row, item):
+                value = 0.
             else:
                 if query is None:
                     query = self.matcher.prepare(row["description"])
@@ -215,7 +223,7 @@ class Catalog:
             second = ranked[1][0]
             if value == second:
                 value = min(value, 82.)
-            elif not (row["sku"] and self.entries[index][0]):
+            elif not (row.get("sku") and self.entries[index][0].sku):
                 value = guarded_score(value, second, self.matcher.gap)
         return value, index
 

@@ -3,6 +3,7 @@
   "technical": ["ERR_PDF_CORRUPT","ERR_OCR_TIMEOUT","ERR_CONTRACT_INVALID","ERR_STORAGE_IO","ERR_PIPELINE"],
   "business": {
     "CURRENCY_MISMATCH": ["Critical"],
+    "MISSING_ITEM_INFO": ["Critical"],
     "OUT_OF_CONTRACT": ["Critical"],
     "PRICE_VARIANCE": ["Critical","Info"],
     "TAX_RATE_MISMATCH": ["Warning"],

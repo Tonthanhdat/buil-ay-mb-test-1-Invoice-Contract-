@@ -17,10 +17,21 @@ class CandidateTests(unittest.TestCase):
     def setUp(self):
         self.matcher = Matcher([0.0] * len(NAMES), 10.0)
 
-    def test_sku_precedes_text(self):
-        row = dict(sku="A", description="Unknown")
-        self.assertEqual(self.matcher.score(row, item("Other", "A")), 100)
-        self.assertEqual(self.matcher.score(row, item("Unknown", "a")), 0)
+    def test_required_fields_precede_sku_and_fuzzy_scoring(self):
+        from services.compliance.matcher import Catalog
+        product = item("PUMA Runner XR42 Blue", "A")
+        catalog = Catalog(self.matcher, [product])
+        with patch("services.compliance.matcher.features", side_effect=AssertionError):
+            for sku, text in [(None, product.description), ("A", "Unknown"), ("A", ""),
+                              ("A", "PUMA Runner"), ("A", "Runner XR42 Blue"),
+                              ("A", "PUMA Runner XR42"), ("A", "PUMA Runner Blue"),
+                              ("A", "Nike Runner XR42 Blue"), ("A", "PUMA Runner XR99 Blue")]:
+                row = dict(sku=sku, description=text)
+                self.assertEqual(self.matcher.score(row, product), 0)
+                self.assertEqual(catalog.best(row), (0, 0))
+        self.assertEqual(self.matcher.score(dict(sku="A",description=product.description),product),100)
+        self.assertEqual(self.matcher.score(dict(sku="a",description=product.description),product),0)
+        self.assertEqual(catalog.best(dict(sku="A",description="PUMA Runner XR42 Yellow")),(82,0))
 
     def test_normalize_model_and_capacity(self):
         self.assertEqual(normalize("  ＡＢ‑123  16 GB "), "ab-123 16gb")
