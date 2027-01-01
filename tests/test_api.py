@@ -1,7 +1,10 @@
+import json
+import os
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 import pymupdf
@@ -15,7 +18,17 @@ class Sessions(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for module in ("apps.api.main", "db.db"):
             self.enterContext(patch(module + ".ROOT", root))
+        self.token = "r" * 40
+        self.tokens = {
+            self.token: {"actor_id": "alice", "role": "reviewer"},
+            "v" * 40: {"actor_id": "bob", "role": "viewer"},
+            "o" * 40: {"actor_id": "carol", "role": "operator"},
+        }
+        self.enterContext(
+            patch.dict(os.environ, INVOICE_TOKENS=json.dumps(self.tokens))
+        )
         self.client = self.enterContext(TestClient(app))
+        self.client.headers["Authorization"] = "Bearer " + self.token
         self.files = {
             name: Path(filename).read_bytes()
             for name, filename in [
@@ -24,9 +37,24 @@ class Sessions(unittest.TestCase):
             ]
         }
 
+    def upload(self):
+        raw = self.files["invoice"]
+        mime = "image/png" if raw.startswith(b"\x89PNG") else "application/pdf"
+        return self.client.post(
+            "/sessions",
+            files={
+                "invoice": ("invoice", raw, mime),
+                "contract": (
+                    "contract.json",
+                    self.files["contract"],
+                    "application/json",
+                ),
+            },
+        )
+
     def submit(self):
-        response = self.client.post("/sessions", files=self.files)
-        self.assertEqual(response.status_code, 202)
+        response = self.upload()
+        self.assertIn(response.status_code, [200, 202], response.text[:200])
         self.url = "/sessions/" + response.json()["session_id"]
         for _ in range(200):
             result = self.client.get(self.url).json()
@@ -37,6 +65,13 @@ class Sessions(unittest.TestCase):
 
     def test_demo(self):
         result = self.submit()
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        for key in ("ocr_ms", "match_ms", "total_ms"):
+            self.assertGreaterEqual(result["latency_ms"][key], 0)
+        self.files["contract"] = json.dumps(
+            json.loads(self.files["contract"]), sort_keys=True, indent=4
+        ).encode()
+        self.assertEqual(self.submit()["session_id"], result["session_id"])
         self.assertEqual(result["decision"], "REJECT")
         self.assertEqual(
             result["extraction"]["line_items"][0]["evidence"]["source"], "text_layer"
@@ -46,27 +81,247 @@ class Sessions(unittest.TestCase):
         self.assertEqual(issue["evidence"]["page_number"], 2)
         self.assertTrue(all(0 <= v <= 1 for v in issue["evidence"]["bbox"]))
         self.assertEqual(self.client.get(self.url + "/pages/2").status_code, 200)
-        self.client.post(
-            self.url + "/decision", json={"schema_version": "1.0", "decision": "REVIEW"}
-        ).raise_for_status()
-        self.assertEqual(self.submit()["reviews"][0]["decision"], "REVIEW")
-        self.assertIn("REVIEW", self.client.get(self.url + "/report?format=md").text)
+        with patch("apps.api.main.subprocess.run") as inspect:
+            hit = self.upload()
+            inspect.assert_not_called()
+        self.assertEqual(hit.status_code, 200)
+        self.assertEqual(hit.json()["snapshot_hash"], result["snapshot_hash"])
+        review = {
+            "schema_version": "1.0",
+            "decision": "REVIEW",
+            "actor_id": "alice",
+            "reason": "Verify price",
+            "snapshot_hash": result["snapshot_hash"],
+        }
+        endpoint = self.url + "/decision"
         self.assertEqual(
-            self.client.get(self.url + "/report").json()["decision"], "REJECT"
+            self.client.post(endpoint, json={**review, "actor_id": "bob"}).status_code,
+            403,
         )
+        self.assertEqual(
+            self.client.post(
+                endpoint, json=review, headers={"Authorization": "Bearer " + "o" * 40}
+            ).status_code,
+            403,
+        )
+        updated = self.client.post(endpoint, json=review).raise_for_status().json()
+        self.assertEqual(self.client.post(endpoint, json=review).status_code, 409)
+        self.assertEqual(updated["version"], 2)
+        self.assertNotEqual(updated["snapshot_hash"], result["snapshot_hash"])
+        before = self.client.get(
+            self.url + "/report?snapshot_hash=" + result["snapshot_hash"]
+        )
+        self.assertEqual(before.json()["reviews"], [])
+        report_url = self.url + "/report?snapshot_hash=" + updated["snapshot_hash"]
+        markdown = self.client.get(report_url + "&format=md").text
+        self.assertIn(updated["audit_id"], markdown)
+        for value in ("REVIEW", result["session_id"], issue["evidence"]["raw_text"]):
+            self.assertIn(value, markdown)
+        fixture = json.loads(
+            Path("contracts/v1/fixtures/mock_session_completed.json").read_bytes()
+        )
+        for key in (
+            "schema_version",
+            "contract_id",
+            "contract_sha256",
+            "invoice_sha256",
+            "pipeline_version",
+        ):
+            self.assertEqual(result[key], fixture[key])
+        report = self.client.get(report_url).json()
+        self.assertEqual(report["decision"], "REJECT")
+        self.assertIn(report["recommendation"], markdown)
+        self.assertIn(report["discrepancies"][0]["recommendation"], markdown)
+        for row in result["extraction"]["line_items"]:
+            self.assertIn(row["description"], markdown)
 
-    def test_failed(self):
+    def test_export_audit(self):
+        from db.db import database
+
+        result = self.submit()
+        digest = result["snapshot_hash"]
+        url = self.url + "/report?snapshot_hash=" + digest
+        self.client.headers["Authorization"] = "Bearer " + "v" * 40
+        self.assertEqual(self.client.get(url + "&actor_id=alice").status_code, 403)
+        response = self.client.get(url + "&actor_id=bob").raise_for_status().json()
+        self.assertEqual(response["actor_id"], "bob")
+        self.assertEqual(response["export"]["snapshot_hash"], digest)
+        markdown = self.client.get(url + "&format=md").raise_for_status().text
+        self.assertIn("bob", markdown)
+        self.assertIn(digest, markdown)
+        with database() as db:
+            exports = db.execute("SELECT * FROM report_audit ORDER BY rowid").fetchall()
+        self.assertEqual([e["format"] for e in exports], ["json", "md"])
+        self.assertEqual(dict(exports[0]), response["export"])
+        self.assertIn(exports[1]["export_id"], markdown)
+        self.assertEqual(self.client.get(self.url).json()["snapshot_hash"], digest)
+
+    def test_before_decision_parsing(self):
+        url = "/sessions/unknown/decision"
+        for token, code in [("", 401), ("o" * 40, 403), (self.token, 415)]:
+            res = self.client.post(
+                url, content=b"bad", headers={"Authorization": "Bearer " + token}
+            )
+            self.assertEqual(res.status_code, code)
+        self.assertEqual(
+            self.client.post(url, json={"reason": "x" * 17000}).status_code, 413
+        )
+        self.assertEqual(self.client.post(url, json={}).status_code, 422)
+
+    def test_legacy_snapshot_and_consumed_grant(self):
+        from db.db import database
+
+        result = self.submit()
+        sid = result["session_id"]
+        with database() as db:
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM ocr_grants").fetchone()[0], 0
+            )
+            db.execute("DELETE FROM snapshots WHERE session_id=?", (sid,))
+            db.execute(
+                "INSERT INTO reviews(session_id,decision,note) VALUES(?,?,?)",
+                (sid, "REVIEW", "Existing note"),
+            )
+        from apps.api.main import migrate_snapshots
+
+        migrate_snapshots()
+        migrate_snapshots()
+        restored = self.client.get(self.url).raise_for_status().json()
+        self.assertEqual(restored["version"], 1)
+        self.assertEqual(restored["reviews"][0]["reason"], "Existing note")
+        self.assertEqual(restored["reviews"][0]["actor_id"], "legacy")
+
+    def test_sample_and_actor(self):
+        self.assertEqual(self.client.get("/me").json(), self.tokens[self.token])
+        for filename in ["contract.json", "invoice.pdf"]:
+            self.client.get("/samples/" + filename).raise_for_status()
+        with patch.dict(os.environ, INVOICE_TOKENS="{}"):
+            self.assertEqual(self.client.get("/me").status_code, 401)
+
+    def test_password_session(self):
+        from apps.api.access import COOKIE, create_account
+        from db.db import database
+
+        del self.client.headers["Authorization"]
+        login = {"username": "test.person", "password": "local-test-password"}
+        self.assertEqual(self.client.post("/auth/login", json=login).status_code, 503)
+        create_account(login["username"], "operator", login["password"])
+        wrong = self.client.post("/auth/login", json={**login, "password": "wrong"})
+        self.assertEqual(wrong.status_code, 401)
+        response = self.client.post("/auth/login", json=login).raise_for_status()
+        self.assertIn("HttpOnly", response.headers["set-cookie"])
+        self.assertIn("SameSite=strict", response.headers["set-cookie"])
+        self.assertEqual(
+            response.json(), {"actor_id": "test.person", "role": "operator"}
+        )
+        self.assertEqual(self.client.get("/me").json(), response.json())
+        self.assertEqual(self.submit()["status"], "COMPLETED")
+        self.assertEqual(
+            self.client.post(self.url + "/decision", json={}).status_code, 403
+        )
+        cookie = self.client.cookies[COOKIE]
+        self.client.post("/auth/logout").raise_for_status()
+        self.assertEqual(
+            self.client.get(
+                "/me", headers={"Cookie": COOKIE + "=" + cookie}
+            ).status_code,
+            401,
+        )
+        self.client.post("/auth/login", json=login).raise_for_status()
+        with database() as db:
+            db.execute("UPDATE logins SET expires=0")
+        self.assertEqual(self.client.get("/me").status_code, 401)
+
+    def test_guards(self):
+        self.assertEqual(
+            self.client.get("/me", headers={"Authorization": ""}).status_code, 401
+        )
+        self.client.headers["Authorization"] = "Bearer " + "v" * 40
+        self.assertEqual(self.upload().status_code, 403)
+        self.client.headers["Authorization"] = "Bearer " + self.token
+        self.assertEqual(
+            self.client.post("/sessions", files=self.files).status_code, 415
+        )
+        with pymupdf.open() as pdf:
+            for _ in range(31):
+                pdf.new_page()
+            self.files["invoice"] = pdf.tobytes()
+        self.assertEqual(self.upload().status_code, 422)
         self.files["invoice"] = b"%PDF-bad"
-        with self.assertLogs(level="ERROR"):
-            self.assertEqual(self.submit()["status"], "FAILED")
-        self.assertEqual(
-            self.client.get(self.url).json()["error_code"], "ERR_PDF_CORRUPT"
-        )
-        self.assertEqual(self.client.get(self.url + "/report").status_code, 500)
+        self.assertEqual(self.upload().status_code, 422)
         self.files["contract"] = b"{}"
+        self.assertEqual(self.upload().json()["error_code"], "ERR_CONTRACT_INVALID")
+
+    def test_ocr_timeout(self):
+        with patch("apps.api.worker.extract", side_effect=TimeoutError) as worker:
+            with self.assertLogs(level="ERROR"):
+                failed = self.submit()
+        self.assertEqual(failed["error_code"], "ERR_OCR_TIMEOUT")
+        self.assertEqual(worker.call_count, 3)
         self.assertEqual(
-            self.client.post("/sessions", files=self.files).status_code, 422
+            self.client.get(self.url + "/report?snapshot_hash=" + "0" * 64).status_code,
+            500,
         )
+        retried = self.client.post(self.url + "/retry")
+        self.assertEqual(retried.status_code, 202)
+        self.assertNotEqual(retried.json()["session_id"], failed["session_id"])
+        self.assertEqual(self.submit()["status"], "COMPLETED")
+
+    def test_saved_before_matching(self):
+        from apps.api.main import folder
+        from db.db import database
+
+        with patch(
+            "apps.api.worker.reconcile", side_effect=RuntimeError("match failed")
+        ):
+            with self.assertLogs(level="ERROR"):
+                result = self.submit()
+        self.assertEqual(result["status"], "FAILED")
+        self.assertEqual(result["error_code"], "ERR_MATCHING")
+        sid = result["session_id"]
+        with database() as db:
+            dead = db.execute(
+                "SELECT * FROM stage_attempts WHERE dead_letter=1"
+            ).fetchone()
+            self.assertEqual(dead["attempt"], 3)
+        doc = json.loads((folder(sid) / "extraction.json").read_bytes())
+        with database() as db:
+            row = db.execute(
+                "SELECT body FROM extractions WHERE session_id=?", (sid,)
+            ).fetchone()
+        self.assertEqual(json.loads(row["body"]), doc)
+        self.assertTrue(doc["line_items"])
+
+    def test_poll_and_resubmit_during_ocr(self):
+        from apps.api.worker import extract
+
+        started, resume = Event(), Event()
+
+        def paused(*args):
+            started.set()
+            if not resume.wait(5):
+                raise TimeoutError()
+            return extract(*args)
+
+        with patch("apps.api.worker.extract", side_effect=paused) as worker:
+            try:
+                first = self.upload().json()
+                self.assertTrue(started.wait(3))
+                url = "/sessions/" + first["session_id"]
+                self.assertEqual(self.client.get(url).json()["status"], "OCR_RUNNING")
+                second = self.upload().json()
+                self.assertEqual(second["session_id"], first["session_id"])
+                self.assertEqual(second["status"], "OCR_RUNNING")
+                self.assertEqual(
+                    self.client.get(
+                        url + "/report?snapshot_hash=" + "0" * 64
+                    ).status_code,
+                    409,
+                )
+            finally:
+                resume.set()
+            self.assertEqual(self.submit()["status"], "COMPLETED")
+            worker.assert_called_once()
 
     @unittest.skipUnless(
         Path("data/tessdata/eng.traineddata").exists(), "install OCR model"
