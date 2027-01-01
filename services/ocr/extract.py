@@ -3,6 +3,7 @@ import re
 from decimal import Decimal
 
 import pymupdf as fitz
+from .adapter import paddle_pages
 
 FIELDS = {
     "invoice_number": r"Invoice(?: No)?[: #]+([\w-]+)",
@@ -14,10 +15,12 @@ NUMBER = r"-?\d+(?:,\d{3})*(?:\.\d+)?"
 ROW = re.compile(rf"(.+?)\s+({NUMBER})\s+({NUMBER})\s+({NUMBER})$")
 
 
-def lines(page, dpi):
+def lines(page, dpi, scanned=None):
     words = page.get_text("words")
     source = "text_layer" if words else "ocr"
-    if not words:
+    if scanned is not None:
+        words = scanned
+    elif not words:
         layer = page.get_textpage_ocr(
             full=True,
             dpi=dpi,
@@ -50,17 +53,18 @@ def lines(page, dpi):
 
 
 def extract(pdf, pages, dpi=200):
-    pages.mkdir(exist_ok=True)
+    pages.mkdir(parents=True, exist_ok=True)
     header, items, uncertain = {}, [], []
     with fitz.open(pdf) as doc:
         if doc.needs_pass or not 1 <= len(doc) <= 30:
             raise ValueError("PDF phải mở được và có từ 1 đến 30 trang")
+        scans = paddle_pages(doc, dpi)
         for page in doc:
             scale = 1350 / max(page.rect.width, page.rect.height)
             page.get_pixmap(matrix=fitz.Matrix(scale, scale)).save(
                 pages / f"{page.number + 1}.png"
             )
-            for raw, ev in lines(page, dpi):
+            for raw, ev in lines(page, dpi, scans.get(page.number)):
                 for key, pattern in FIELDS.items():
                     match = re.search(pattern, raw, re.IGNORECASE)
                     if match:
