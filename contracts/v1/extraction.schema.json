@@ -86,6 +86,42 @@
           "title": "Line Total",
           "type": "string"
         },
+        "gross_total": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gross Total"
+        },
+        "gross_unit_price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gross Unit Price"
+        },
+        "vat_rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vat Rate"
+        },
         "evidence": {
           "$ref": "#/$defs/Evidence"
         }

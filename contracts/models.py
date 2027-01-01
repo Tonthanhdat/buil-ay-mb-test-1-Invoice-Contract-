@@ -57,6 +57,9 @@ class Row(BaseModel):
     qty: str
     unit_price: str
     line_total: str
+    gross_total: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    gross_unit_price: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    vat_rate: str | None = Field(default=None, exclude_if=lambda v: v is None)
     evidence: Evidence
 
 
@@ -110,6 +113,7 @@ class Receipt(Session):
 class Completed(Receipt):
     status: Literal["COMPLETED"]
     contract_id: str
+    price_basis: Literal["net", "gross"] = "net"
     invoice_sha256: str
     contract_sha256: str
     pipeline_version: str

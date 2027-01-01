@@ -19,6 +19,7 @@ class Rules(unittest.TestCase):
         )
         self.doc["line_items"] = self.doc["line_items"][:1]
         self.row = self.doc["line_items"][0]
+        self.spec.line_items[0].unit_price = Decimal("19.99")
 
     def test_brand_block(self):
         self.row.update(
@@ -38,7 +39,7 @@ class Rules(unittest.TestCase):
     def test_inclusive_variance(self):
         self.spec.line_items[0].unit_price = Decimal(20)
         for price, total in (("20.40", "40.80"), ("19.60", "39.20")):
-            self.row.update(unit_price=price, line_total=total)
+            self.row.update(unit_price=price, line_total=total, gross_total=total)
             result = reconcile(self.doc, self.spec)
             self.assertEqual(result["decision"], "PASS")
             self.assertEqual(result["discrepancies"][0]["severity"], "Info")
@@ -127,11 +128,11 @@ class Rules(unittest.TestCase):
         self.assertEqual((issue["line"], issue["evidence"]["page_number"]), (2, 2))
 
     def test_split_quantities_keep_individual_price_checks(self):
-        self.row.update(qty="1", line_total="19.99")
+        self.row.update(qty="1", line_total="19.99", gross_total="19.99")
         second = deepcopy(self.row)
         self.doc["line_items"].append(second)
         self.assertEqual(reconcile(self.doc, self.spec)["decision"], "PASS")
-        second.update(unit_price="24.00", line_total="24.00")
+        second.update(gross_total="24.00")
         (issue,) = reconcile(self.doc, self.spec)["discrepancies"]
         self.assertEqual((issue["code"], issue["line"]), ("PRICE_VARIANCE", 2))
 
@@ -147,3 +148,38 @@ class Rules(unittest.TestCase):
         self.row.update(qty="3", line_total="59.96")
         self.doc["line_items"].append(dict(self.row, qty="-1", line_total="-19.99"))
         self.assertEqual(reconcile(self.doc, self.spec)["decision"], "REJECT")
+
+    def test_gross_uses_unit_not_line_total(self):
+        item = self.spec.line_items[0]
+        item.qty, item.unit_price = Decimal(4), Decimal("27.50")
+        self.row.update(
+            qty="4", unit_price="25.00", line_total="100.00", gross_total="110.00"
+        )
+        self.assertEqual(reconcile(self.doc, self.spec)["decision"], "PASS")
+        item.unit_price = Decimal("25.00")
+        (issue,) = reconcile(self.doc, self.spec)["discrepancies"]
+        self.assertEqual(issue["code"], "PRICE_VARIANCE")
+        self.assertEqual(Decimal(issue["actual"]), Decimal("27.50"))
+        self.assertEqual(issue["severity"], "Critical")
+        del self.row["gross_total"]
+        (issue,) = reconcile(self.doc, self.spec)["discrepancies"]
+        self.assertEqual(issue["code"], "MISSING_ITEM_INFO")
+
+    def test_gross_division_is_not_rounded_before_check(self):
+        self.spec.line_items[0].qty = Decimal(5)
+        self.spec.line_items[0].unit_price = Decimal("19.9880")
+        self.row.update(
+            qty="5", unit_price="19.99", line_total="99.95", gross_total="109.94"
+        )
+        (issue,) = reconcile(self.doc, self.spec)["discrepancies"]
+        self.assertEqual(
+            (issue["code"], issue["severity"], issue["actual"]),
+            ("PRICE_VARIANCE", "Critical", "21.988"),
+        )
+
+    def test_missing_gross_never_falls_back_to_net_price(self):
+        self.row.pop("gross_total")
+        with patch("services.compliance.engine.score", side_effect=AssertionError):
+            result = reconcile(self.doc, self.spec)
+        self.assertEqual(result["decision"], "REJECT")
+        self.assertEqual(result["discrepancies"][0]["expected"], "gross_total")

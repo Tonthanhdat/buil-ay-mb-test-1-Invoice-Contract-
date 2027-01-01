@@ -65,6 +65,8 @@
       "qty": "2",
       "unit_price": "19.9880",
       "line_total": "39.98",
+      "gross_total": "39.98",
+      "gross_unit_price": "19.99",
       "evidence": {
         "page_number": 1,
         "bbox": [
@@ -83,6 +85,8 @@
       "qty": "1",
       "unit_price": "36.00",
       "line_total": "36.00",
+      "gross_total": "36.00",
+      "gross_unit_price": "36.00",
       "evidence": {
         "page_number": 2,
         "bbox": [

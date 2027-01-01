@@ -70,7 +70,7 @@ class RankingTests(unittest.TestCase):
                                 net_terms="30", default_tax_rate=0,
                                 allowed_variance_pct=0, line_items=items)
             row = dict(description=query, sku=None, qty="1", unit_price="1",
-                       line_total="1", evidence=None)
+                       line_total="1", gross_total="1", evidence=None)
             doc = dict(header={k: dict(value=v, evidence=None) for k, v in
                                (("currency", "USD"), ("net_terms", "30"), ("tax_rate", "0"))},
                        line_items=[row])
