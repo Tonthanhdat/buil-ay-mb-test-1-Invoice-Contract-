@@ -8,7 +8,7 @@ from pydantic import TypeAdapter
 
 from apps.api.main import app, folder, process
 from contracts.models import Completed, Contract, Extraction, Job, SessionResponse
-from db.db import init
+from db.db import database, init
 
 base = Path("contracts/v1")
 fixtures = base / "fixtures"
@@ -24,7 +24,9 @@ schemas = {
 
 
 def dump(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def generate(root):
@@ -58,8 +60,14 @@ def generate(root):
             ).hexdigest(),
             "pipeline_version": VERSION,
         }
+        with database() as db:
+            db.execute(
+                "INSERT INTO sessions(id,status,invoice_sha256,contract_sha256,pipeline_version) "
+                "VALUES (:sid,'QUEUED',:invoice_sha256,:contract_sha256,:pipeline_version)",
+                dict(sid=sid, **keys),
+            )
         process(job, time.perf_counter(), keys)
-        payload = json.loads((path / "result.json").read_text())
+        payload = json.loads((path / "result.json").read_text(encoding="utf-8"))
         payload["latency_ms"] = {"ocr_ms": 50, "match_ms": 2, "total_ms": 55}
         dump(fixtures / "mock_ocr_output.json", payload["extraction"])
         dump(fixtures / "mock_session_completed.json", payload)
@@ -73,10 +81,12 @@ if __name__ == "__main__":
             generate(Path(directory))
     for name, model in schemas.items():
         assert (
-            json.loads((base / f"{name}.schema.json").read_text())
+            json.loads((base / f"{name}.schema.json").read_text(encoding="utf-8"))
             == TypeAdapter(model).json_schema()
         ), name
-    assert json.loads((base / "openapi.json").read_text()) == app.openapi(), "openapi"
+    assert (
+        json.loads((base / "openapi.json").read_text(encoding="utf-8")) == app.openapi()
+    ), "openapi"
     doc = Extraction.model_validate_json(
         (fixtures / "mock_ocr_output.json").read_bytes()
     )
@@ -84,7 +94,9 @@ if __name__ == "__main__":
         (fixtures / "mock_session_completed.json").read_bytes()
     )
     assert result.extraction == doc and result.contract_id == spec.contract_id
-    codes = json.loads((base / "error_codes.json").read_text())["business"]
+    codes = json.loads((base / "error_codes.json").read_text(encoding="utf-8"))[
+        "business"
+    ]
     for issue in result.discrepancies:
         assert issue.severity in codes[issue.code]
     print("OK: v1 schemas, OpenAPI, 3 fixtures")

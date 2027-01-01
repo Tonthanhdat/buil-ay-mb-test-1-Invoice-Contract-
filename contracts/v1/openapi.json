@@ -912,6 +912,39 @@
             "type": "string",
             "title": "Line Total"
           },
+          "gross_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Total"
+          },
+          "gross_unit_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Unit Price"
+          },
+          "vat_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Rate"
+          },
           "evidence": {
             "$ref": "#/components/schemas/Evidence"
           }
@@ -951,6 +984,15 @@
           "contract_id": {
             "type": "string",
             "title": "Contract Id"
+          },
+          "price_basis": {
+            "type": "string",
+            "enum": [
+              "net",
+              "gross"
+            ],
+            "title": "Price Basis",
+            "default": "net"
           },
           "invoice_sha256": {
             "type": "string",

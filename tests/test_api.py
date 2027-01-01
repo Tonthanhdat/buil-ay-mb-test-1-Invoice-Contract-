@@ -78,7 +78,8 @@ class Sessions(unittest.TestCase):
         self.assertEqual(
             result["extraction"]["line_items"][0]["evidence"]["source"], "text_layer"
         )
-        (issue,) = result["discrepancies"]
+        rounding, issue = result["discrepancies"]
+        self.assertEqual((rounding["severity"], rounding["actual"]), ("Info", "19.99"))
         self.assertEqual(issue["code"], "PRICE_VARIANCE")
         self.assertEqual(issue["evidence"]["page_number"], 2)
         self.assertTrue(all(0 <= v <= 1 for v in issue["evidence"]["bbox"]))
@@ -299,6 +300,34 @@ class Sessions(unittest.TestCase):
         self.assertGreater(first["evidence"]["bbox"][3], 115 / 640)
         self.assertEqual(doc["uncertain"], [])
 
+        self.assertEqual(result["price_basis"], "gross")
+        self.assertEqual(
+            [
+                x["actual"]
+                for x in result["discrepancies"]
+                if x["code"] == "PRICE_VARIANCE"
+            ],
+            ["21.99", "33"],
+        )
+        self.assertEqual(first["gross_total"], "43.98")
+        self.assertEqual(first["gross_unit_price"], "21.99")
+        self.assertEqual(first["vat_rate"], "0.1")
+        contract = json.loads(self.files["contract"])
+        for item, amount in zip(contract["line_items"], ("21.99", "33.00")):
+            del item["qty"]
+            item.update(max_quantity=None, unit_price=amount)
+        self.files["contract"] = json.dumps(contract).encode()
+        gross = self.submit()
+        self.assertEqual(gross["price_basis"], "gross")
+        self.assertFalse(
+            any(d["code"] == "PRICE_VARIANCE" for d in gross["discrepancies"])
+        )
+        contract["price_basis"] = "net"
+        self.files["contract"] = json.dumps(contract).encode()
+        legacy = self.submit()
+        self.assertEqual(legacy["session_id"], gross["session_id"])
+        self.assertEqual(legacy["price_basis"], "gross")
+
     def test_sow_import(self):
         from apps.api.main import parse_contract
         from services.compliance.engine import reconcile
@@ -312,7 +341,7 @@ class Sessions(unittest.TestCase):
         session = self.submit()
         self.assertEqual(session["status"], "COMPLETED")
         self.assertEqual(
-            [i["code"] for i in session["discrepancies"]], ["PRICE_VARIANCE"]
+            [i["severity"] for i in session["discrepancies"]], ["Info", "Critical"]
         )
         doc = session["extraction"]
         doc["line_items"] = [doc["line_items"][0]] * 2

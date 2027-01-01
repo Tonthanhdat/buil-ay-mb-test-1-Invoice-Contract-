@@ -97,7 +97,13 @@ def reconcile(doc, contract, review_min=0.62, accept_min=0.82):
         missing = next(
             (
                 key
-                for key in ("description", "qty", "unit_price", "line_total")
+                for key in (
+                    "description",
+                    "qty",
+                    "unit_price",
+                    "line_total",
+                    "gross_total",
+                )
                 if row.get(key) is None or not str(row[key]).strip()
             ),
             None,
@@ -123,8 +129,10 @@ def reconcile(doc, contract, review_min=0.62, accept_min=0.82):
                 i,
             )
             continue
-        qty, price, total = (D(row[k]) for k in ("qty", "unit_price", "line_total"))
-        calculated = (qty * price).quantize(D(".01"), rounding=ROUND_HALF_UP)
+        qty, printed_price, total = (
+            D(row[k]) for k in ("qty", "unit_price", "line_total")
+        )
+        calculated = (qty * printed_price).quantize(D(".01"), rounding=ROUND_HALF_UP)
         if calculated != total:
             add("ARITHMETIC_ERROR", calculated, total, ev, i)
         ranked = sorted(
@@ -153,15 +161,19 @@ def reconcile(doc, contract, review_min=0.62, accept_min=0.82):
             continue
         if qty <= 0:
             add("QUANTITY_MISMATCH", "> 0", qty, ev, i)
-        else:
-            quantities[index] += qty
-            last_line[index] = (i, ev)
+            continue
+        quantities[index] += qty
+        last_line[index] = (i, ev)
+        gross = D(row["gross_total"])
+        price = gross / qty
+        # Compare totals directly so a repeating quotient never shifts the boundary.
+        expected_total = item.unit_price * qty
         if (
-            abs(price - item.unit_price) * 100
-            > item.unit_price * contract.allowed_variance_pct
+            abs(gross - expected_total) * 100
+            > expected_total * contract.allowed_variance_pct
         ):
             add("PRICE_VARIANCE", item.unit_price, price, ev, i)
-        elif price != item.unit_price:
+        elif gross != expected_total:
             add("PRICE_VARIANCE", item.unit_price, price, ev, i, "Info")
     # Split deliveries are valid when their combined quantity matches the contract.
     for index, quantity in quantities.items():
@@ -199,6 +211,7 @@ def reconcile(doc, contract, review_min=0.62, accept_min=0.82):
     return {
         "schema_version": "1.0",
         "decision": decision,
+        "price_basis": "gross",
         "discrepancies": issues,
         "draft_email": "Kính gửi Quý đối tác,\n" + message + "\nTrân trọng.",
     }

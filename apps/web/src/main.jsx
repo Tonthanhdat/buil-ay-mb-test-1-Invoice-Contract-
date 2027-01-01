@@ -5,6 +5,10 @@ import actions from "../../actions.json";
 
 function Dashboard({ session, highlight, setFilter }) {
   const { header, line_items } = session.extraction;
+  const hasGross =
+    session.price_basis === "gross" ||
+    line_items.some((row) => row.gross_total != null);
+  const hasVat = line_items.some((row) => row.vat_rate != null);
   const labels = {
     invoice_number: "Số hóa đơn",
     currency: "Tiền tệ",
@@ -44,6 +48,16 @@ function Dashboard({ session, highlight, setFilter }) {
           </button>
         ))}
       </section>
+      {hasGross && (
+        <p>
+          Đối chiếu đơn giá{" "}
+          <strong>
+            {session.price_basis === "gross"
+              ? "sau thuế (tổng sau thuế ÷ số lượng)"
+              : "trước thuế"}
+          </strong>
+        </p>
+      )}
       <div className="rows">
         <table>
           <thead>
@@ -52,8 +66,14 @@ function Dashboard({ session, highlight, setFilter }) {
               <th>SKU</th>
               <th>Sản phẩm</th>
               <th>Số lượng</th>
-              <th>Đơn giá</th>
-              <th>Thành tiền</th>
+              <th>{hasVat ? "Đơn giá trước thuế" : "Đơn giá trên hóa đơn"}</th>
+              <th>{hasVat ? "Tổng trước thuế" : "Thành tiền"}</th>
+              {hasGross && (
+                <>
+                  <th>Đơn giá sau thuế</th>
+                  <th>Tổng sau thuế</th>
+                </>
+              )}
               <th>Sai lệch</th>
               <th>Nguồn</th>
             </tr>
@@ -71,6 +91,12 @@ function Dashboard({ session, highlight, setFilter }) {
                   <td>{row.qty}</td>
                   <td>{row.unit_price}</td>
                   <td>{row.line_total}</td>
+                  {hasGross && (
+                    <>
+                      <td>{row.gross_unit_price ?? "—"}</td>
+                      <td>{row.gross_total ?? "—"}</td>
+                    </>
+                  )}
                   <td>
                     {issues.length
                       ? issues.map((x, j) => (
@@ -532,6 +558,19 @@ function App() {
                         {x.line && "· Dòng " + x.line}
                       </small>
                       <b>{x.code}</b>
+                      {x.code === "PRICE_VARIANCE" &&
+                        session.price_basis === "gross" &&
+                        x.line && (
+                          <small>
+                            Gross worth ÷ Qty ·{" "}
+                            {
+                              session.extraction.line_items[x.line - 1]
+                                .gross_total
+                            }{" "}
+                            ÷ {session.extraction.line_items[x.line - 1].qty}
+                            <br />
+                          </small>
+                        )}
                       Thực tế {x.actual} → Yêu cầu {x.expected}
                       <b>
                         {actions[x.severity] ||

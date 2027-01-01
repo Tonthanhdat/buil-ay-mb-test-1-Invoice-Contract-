@@ -77,7 +77,7 @@ def main(root):
             if got.get(key) != expected.get(key):
                 errors["field." + key] += 1
         want = {code} if code else set()
-        if p == "19.99":
+        if p in ("19.99", "19.9880"):
             want.add("PRICE_VARIANCE")
         actual = {x["code"] for x in result["discrepancies"]}
         for bag, values in zip(labels, (want, actual)):

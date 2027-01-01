@@ -18,7 +18,7 @@ def invoice(rows, currency="USD", terms="Net 30", tax="0.0909", split=False):
             if n == 0 or split:
                 page.insert_text(
                     (50, 200),
-                    "Description                         Qty     Unit price     Total",
+                    "Description                         Qty     Unit price     Gross worth",
                     fontname="cour",
                 )
             page.insert_text((50, y), row, fontname="cour", fontsize=13)

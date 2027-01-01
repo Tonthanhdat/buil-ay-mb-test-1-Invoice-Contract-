@@ -57,3 +57,10 @@ SQLite ở data/app-v1.sqlite gồm sessions, extractions, discrepancies, review
 ## Phạm vi bản đầu
 
 Parser đọc nhãn tiếng Anh Invoice, Currency, Net, Tax Rate. Mỗi dòng hàng cần có dạng `[SKU] Description qty unit_price line_total`, SKU tùy chọn. Dùng dấu chấm thập phân. Tesseract qua PyMuPDF chạy 200 DPI trên trang không có từ nào. Trang trộn ảnh và text, bảng xuống dòng, tiếng Việt và chứng từ lạ có thể bị bỏ sót. Hàng đợi chạy trong bộ nhớ, chưa có cơ chế tự phục hồi sau khi tắt tiến trình. Chỉ demo cục bộ bằng chứng từ thử nghiệm. Cần kiểm tra thủ công trước khi dùng kết quả cho thanh toán.
+
+
+## Đơn giá đối soát
+
+Trong bảng VAT, unit_price là Net price, line_total là Net worth và gross_total là Gross worth của cả dòng. Đơn giá sau thuế gross_unit_price được tính bằng gross_total chia cho qty. Kiểm tra phép nhân trước thuế vẫn dùng Net price và Net worth.
+
+Mọi SOW đều đối chiếu Gross worth ÷ Qty với unit_price trong hợp đồng, kể cả khi tệp cũ có price_basis. Không dùng Net price thay thế. Nếu thiếu Gross worth hoặc số lượng không dương, dòng hàng bị từ chối. Bảng đơn giản cần ghi rõ Gross worth hoặc Gross total ở cột cuối. Báo cáo cũ giữ nguyên cơ sở giá tại thời điểm duyệt.

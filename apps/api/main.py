@@ -147,7 +147,7 @@ def folder(sid):
     return ROOT / "sessions" / sid
 
 
-VERSION = "1.3.0"
+VERSION = "1.5.0"
 ACTIONS = json.loads((Path(__file__).parents[1] / "actions.json").read_bytes())
 
 
@@ -552,12 +552,20 @@ def report(
         for key, field in doc["header"].items():
             body += f"- {key} · {field['value']}\n"
         body += "\n## Dòng hàng\n\n"
+        basis = "sau thuế" if result.get("price_basis") == "gross" else "trước thuế"
+        body += f"Đối chiếu đơn giá {basis}.\n\n"
         for i, row in enumerate(doc["line_items"], 1):
+            label = "trước thuế" if row.get("vat_rate") is not None else "trên hóa đơn"
             body += (
-                f"{i}. {row['sku'] or '—'} · {row['description']} · "
-                f"{row['qty']} × {row['unit_price']} · Thành tiền {row['line_total']} "
-                f"· Trang {row['evidence']['page_number']}\n"
+                f"{i}. {row['sku'] or '—'} · {row['description']} · SL {row['qty']} "
+                f"· Đơn giá {label} {row['unit_price']} · Tổng {label} {row['line_total']}"
             )
+            if row.get("gross_total") is not None:
+                body += (
+                    f" · Đơn giá sau thuế {row.get('gross_unit_price') or '—'}"
+                    f" · Tổng sau thuế {row['gross_total']}"
+                )
+            body += f" · Trang {row['evidence']['page_number']}\n"
         body += f"\n## Email dự thảo\n\n{result['draft_email']}\n\n## Lịch sử\n"
         body += "\n".join(
             f"- {r['created_at']} {r['actor_id']} {r['decision']} {r['reason']} · {r['audit_id']} · {r['snapshot_hash']}"

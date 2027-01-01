@@ -64,7 +64,7 @@ _AMOUNT = r"-?(?:\d{1,3}(?:[., ]\d{3})+|\d+)(?:[.,]\d+)?"
 _VAT_ROW = re.compile(
     rf"(?P<description>.+?)\s+(?P<qty>{_AMOUNT})\s+(?:[^\d\s]+\s+)?"
     rf"(?P<unit_price>{_AMOUNT})\s+(?P<line_total>{_AMOUNT})\s+"
-    rf"(?P<vat>\d+(?:[.,]\d+)?)\s*%\s+{_AMOUNT}$"
+    rf"(?P<vat>\d+(?:[.,]\d+)?)\s*%\s+(?P<gross_total>{_AMOUNT})$"
 )
 
 
@@ -119,11 +119,12 @@ def parse_vat_table(records, items, uncertain, rates):
                 evidence=ev,
                 **{
                     k: decimal_text(match[k])
-                    for k in ("qty", "unit_price", "line_total")
+                    for k in ("qty", "unit_price", "line_total", "gross_total")
                 },
             )
             items.append(pending)
             rate = Decimal(decimal_text(match["vat"])) / 100
+            pending["vat_rate"] = str(rate)
             rates.setdefault(rate, ev)
         elif pending and continuation:
             pending["description"] += " " + raw
@@ -152,7 +153,13 @@ def extract(pdf, pages, dpi=200):
                 pages / f"{page.number + 1}.png"
             )
             records = list(grouped_lines(page, dpi, scans.get(page.number)))
+            gross_column = False
             for raw, ev, _ in parse_vat_table(records, items, uncertain, rates):
+                if re.search(r"\bqty\b.*\bunit price\b", raw, re.I):
+                    gross_column = bool(
+                        re.search(r"\bgross (?:worth|total)\s*$", raw, re.I)
+                    )
+                    continue
                 for key, pattern in FIELDS.items():
                     match = re.search(pattern, raw, re.IGNORECASE)
                     if match:
@@ -178,8 +185,17 @@ def extract(pdf, pages, dpi=200):
                             },
                         )
                     )
+                    if gross_column:
+                        items[-1]["gross_total"] = items[-1]["line_total"]
                 elif len(re.findall(r"\d+\.\d+", raw)) >= 2:
                     uncertain.append(ev)
+        for item in items:
+            qty = Decimal(item["qty"])
+            if qty > 0 and "gross_total" in item:
+                gross_unit = Decimal(item["gross_total"]) / qty
+                item["gross_unit_price"] = format(
+                    gross_unit, ".2f" if gross_unit.as_tuple().exponent >= -2 else "f"
+                )
         if len(rates) == 1 and "tax_rate" not in header:
             rate, evidence = next(iter(rates.items()))
             header["tax_rate"] = {"value": str(rate), "evidence": evidence}
