@@ -1,0 +1,34 @@
+{
+  "environment": {
+    "pydantic": "2.14.4",
+    "python": "3.13.3",
+    "rapidfuzz": "3.14.7"
+  },
+  "epochs": 10,
+  "gap": 0.0,
+  "manifest_sha256": "6f4ac912a06703601f8de40280fa1b81795d78d57ef8f1de3bff308ce503e02e",
+  "method": "selective-v1",
+  "model_sha256": "fa515309a54bf0798c44a1c7c8bc45fc630a3e4393b6b769766fbd75c3fa2829",
+  "score_thresholds": [
+    0.62,
+    0.82
+  ],
+  "seed": 42,
+  "source": {
+    "benchmark/confirmation.py": "b2bbad180ee65ffcb76c91a898eb193bd700dedaa2a20031a81e5b70ef3dd546",
+    "benchmark/experiment.py": "3f66deca2e33e28131164256a416a180aabc9e7e77478edeca99deb637bfddf1",
+    "benchmark/metrics.py": "87a0d9cd871a613927522d31a03500f7e43806ca1b145d9740572d67856be039",
+    "benchmark/preflight/cases.py": "20d3c64498b49f3d04493b27a50034e2433271ec91a26eeb0a5d2d8d62d8ef57",
+    "benchmark/preflight/evaluate.py": "88cafc190a7e553dba4709fec61229cd89021b2810a435b1e4715bbff1e92ef5",
+    "benchmark/preflight/freeze.py": "ce6fd55a7f45d3ce357e0f3827de514820a1e6ef4e8cc1f20549b82cc49306a1",
+    "benchmark/ranking.py": "383eaf4fe5158ec606abc2cf580bb136b206a161e54cb2b7792c961d178cfa72",
+    "benchmark/selection.py": "abff9aa3bfc01dbc85edc3b9411994f1361cd2e5c6a71575eb2dc271ee32a6d3",
+    "benchmark/stress.py": "b20dd290e55036e41fc35912599a309d61aee7545d079c8db40a57b6a764f606",
+    "engine.py": "0ef438507b7b956f9f3b9d6fe0984718f8ca101e656ab3f4febf2b09cb237a4a",
+    "matcher.py": "5bf01ab3aba6d1b4e738015e54414dcbfdfc7c839f9a1a87418e60358937548b",
+    "selective.py": "67ceefb67d18e615f75000502902df5ae9e6aa250473372efe69626eb1c28e1e"
+  },
+  "strong": 0.6,
+  "tune_on": "cluster_validation",
+  "weak": 0.88
+}
