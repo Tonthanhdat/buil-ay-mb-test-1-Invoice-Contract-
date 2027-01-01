@@ -6,7 +6,7 @@
   "contract_id": "SOW-37451664",
   "invoice_sha256": "d099d5c08053ed664028af20b8e2d4179176a1b02cb62c8e5cb1cbfb9775abd2",
   "contract_sha256": "bb85ad1473b4bc518c51006af64040885ee4704d04a2c26b47781e215331c435",
-  "pipeline_version": "1.0.0",
+  "pipeline_version": "1.3.0",
   "decision": "REJECT",
   "latency_ms": {
     "ocr_ms": 50,

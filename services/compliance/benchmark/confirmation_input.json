@@ -1,0 +1,8 @@
+{
+  "adapter_sha256": "d12fcafd0fc7fc29ffe8c9b464e8daf80931c140c7c5e8217e8012a0ec72e200",
+  "holdout": {
+    "n": 2942,
+    "sha256": "73f274345f67c9f122e5ededdce3f0443b9a06f18cfe77702242474654e4891a"
+  },
+  "selection_sha256": "f48f83ddab02bd5fbedfccddf22b9013877f6bedd3c4436958de1eef76d46939"
+}

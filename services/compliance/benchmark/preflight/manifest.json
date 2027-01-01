@@ -1,0 +1,153 @@
+{
+  "compliance": {
+    "base_cases": 480,
+    "codes": [
+      "ARITHMETIC_ERROR",
+      "CURRENCY_MISMATCH",
+      "LINE_MATCH_REVIEW",
+      "MISSING_CURRENCY",
+      "MISSING_NET_TERMS",
+      "MISSING_TAX_RATE",
+      "NO_ITEMS",
+      "OUT_OF_CONTRACT",
+      "PAYMENT_TERMS_MISMATCH",
+      "PRICE_VARIANCE",
+      "QUANTITY_MISMATCH",
+      "TAX_RATE_MISMATCH",
+      "UNPARSED_ROW"
+    ],
+    "decisions": {
+      "PASS": 96,
+      "REJECT": 192,
+      "REVIEW": 192
+    },
+    "inputs_sha256": "15bcaadaead95dd908512adf69d746af29ce0f7cf29ac7d07cea69967af3b257",
+    "labels_sha256": "5e7235368415e511ca2305d68272f03baa7b5e7a2ac6c507b42e5a517a876131",
+    "n": 480,
+    "scenarios": {
+      "ambiguous": 24,
+      "clean": 24,
+      "currency": 24,
+      "empty": 24,
+      "line_arithmetic": 24,
+      "missing_currency": 24,
+      "missing_net_terms": 24,
+      "missing_sku_clean": 24,
+      "missing_tax_rate": 24,
+      "mixed": 24,
+      "over_quantity": 24,
+      "price_above": 24,
+      "price_at_lower_limit": 24,
+      "price_at_upper_limit": 24,
+      "price_below": 24,
+      "tax": 24,
+      "terms": 24,
+      "uncertain": 24,
+      "under_quantity": 24,
+      "unlisted": 24
+    },
+    "source": "synthetic v1"
+  },
+  "protocol": 1,
+  "reference": {
+    "contracts/models.py": "7ea83853517665c40da777d3feb417b9fa40c7591b5044ad5c84e96cb3b90b7b",
+    "contracts/v1/contract.schema.json": "7493466df5299a85a688461c86ad56fc244505118d8bae4e5dc7599aeee28404",
+    "contracts/v1/error_codes.json": "68293256bc854f7b31b5df1232ec9bb80e0b1ba781c460d522c0255456d9cfe3",
+    "contracts/v1/extraction.schema.json": "3d06edfe8626c2aa50afd8ff25b14b69ac8f76a8eba50f240ca6baf7e4b86f52",
+    "contracts/v1/session_request.schema.json": "f287c4c07b660ca226dab8e077c87f4a9d00d8520cd99f80b2997a37a00ae189",
+    "contracts/v1/session_response.schema.json": "bd6e5e2780b26dbb2a90d55d793036a951e51a3bff8ed9e80dfbaebf4fe96c95",
+    "services/compliance/benchmark/baseline.json": "3efa33e29a22a86cfb77bb93a19f218aa17164c29ec608048200af84b681d839",
+    "services/compliance/benchmark/phase3_results.json": "274bbadfc0e351caef08fc87185b5b8cfb92fb3f2b434a934c806379ebc02486",
+    "services/compliance/engine.py": "0ef438507b7b956f9f3b9d6fe0984718f8ca101e656ab3f4febf2b09cb237a4a"
+  },
+  "robustness": {
+    "base_cases": 240,
+    "codes": [
+      "OUT_OF_CONTRACT"
+    ],
+    "decisions": {
+      "PASS": 1920,
+      "REJECT": 480
+    },
+    "inputs_sha256": "81779eac68e8ed4eddabd6be31d5fd6173cac2ec4e31fca9316cc1d37095f1fb",
+    "labels_sha256": "e85176371575433e77186e045bad693014236a84565456c8ec3237e0eb8a0ea7",
+    "n": 2400,
+    "scenarios": {
+      "abbreviation": 240,
+      "abbreviation_with_sku": 240,
+      "clean": 240,
+      "missing_attributes": 240,
+      "missing_attributes_with_sku": 240,
+      "missing_sku": 240,
+      "ocr": 240,
+      "ocr_with_sku": 240,
+      "wrong_collision": 240,
+      "wrong_unknown": 240
+    },
+    "source": "synthetic v1"
+  },
+  "source_sha256": {
+    "20pair.zip": "7d23e706ed56d5e4ae53088251240725492a3b1e7425e3cee379c0edb1044d25",
+    "50pair.zip": "57fca0c66bd1d7a09298dfb5df4ed6428251487517e9cfbce209aad99388359d",
+    "80pair.zip": "b2044939cee5ea6f12148a2f3551508de3cb77660dfc91767c44daaf9d8a9c4a",
+    "engine.py": "0ef438507b7b956f9f3b9d6fe0984718f8ca101e656ab3f4febf2b09cb237a4a",
+    "ground_truth.json": "142e244e433fdb6ac4f3d4778de33ca786a258bddf40d150b0a0942a63c44d9d",
+    "models.py": "7ea83853517665c40da777d3feb417b9fa40c7591b5044ad5c84e96cb3b90b7b",
+    "test.jsonl": "7b045fe21d2dd3b305e9c2d2a1832107baf06d188aea630c7f84bc6a91412acc",
+    "train.jsonl": "8aa3a56728bf8a68767e13b5124e9dd4e2d35ec19c93b74964ad62f63912defd"
+  },
+  "wdc": {
+    "abt_buy": {
+      "abt.csv": "8370815f2beaeee938459397ef2343d99abf0a40506351ad8db9a70247e64a37",
+      "buy.csv": "75ca7059f38587af57f1843cefcb9a8fe3ad14ae21855ab17593d03f0f02cd82",
+      "gt.csv": "f78f39dc38609594fe9c8d0f7868a46e51c5684f0a1467b23f9c4a5af219ad7c"
+    },
+    "clusters": 646,
+    "linked_components": 645,
+    "overlap": {
+      "clusters": 0,
+      "listings": 0,
+      "pairs": 0,
+      "titles": 0
+    },
+    "parts": {
+      "boundary": {
+        "clusters": 646,
+        "content": "41ae4a044f8db6b07af6f96780b5042dae9b1b4b60070e6f4b73773488652e50",
+        "listings": 5356,
+        "n": 15273,
+        "positives": 0,
+        "sha256": "10d29362b5f0d2e67017c64bef4fff7c2167417ffebc93fdbe1b23693d72d729"
+      },
+      "train": {
+        "clusters": 482,
+        "content": "23114b64915592b4063d60f4e8466b40f4a0ee429d853043210cb7d2b106b434",
+        "listings": 4259,
+        "n": 33782,
+        "positives": 12187,
+        "sha256": "6ceac59c7d3717caf353545d1749030d6d464ada15dc61e35379a66e0912b5a0"
+      },
+      "valid": {
+        "clusters": 164,
+        "content": "f5848178980ff002cf9102ad46cb211535ac78affff3354f4944fe32949f8a17",
+        "listings": 1440,
+        "n": 6539,
+        "positives": 4079,
+        "sha256": "13e1f457c03ca37b047bda7674a01b6502e3a101689c85b254adb46227b6493d"
+      }
+    },
+    "pool": 55594,
+    "preserved": {
+      "gs": {
+        "n": 37776,
+        "sha256": "7f18f870a67938a83df9801daafaabf936bbc21812d962d2a14c20e156f61dbf"
+      },
+      "holdout": {
+        "n": 2942,
+        "sha256": "73f274345f67c9f122e5ededdce3f0443b9a06f18cfe77702242474654e4891a"
+      }
+    },
+    "seed": "wdc-independent-clusters-v1",
+    "source": "WDC web product offers, benchmark labels"
+  }
+}

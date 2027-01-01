@@ -4,12 +4,19 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class Item(BaseModel):
+class Product(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     sku: str | None = None
     description: str = Field(min_length=1)
-    qty: Decimal = Field(gt=0)
     unit_price: Decimal = Field(ge=0)
+
+
+class Item(Product):
+    qty: Decimal = Field(gt=0)
+
+
+class CappedItem(Product):
+    max_quantity: Decimal | None = Field(ge=0)
 
 
 class Contract(BaseModel):
@@ -19,7 +26,7 @@ class Contract(BaseModel):
     net_terms: str
     allowed_variance_pct: Decimal = Field(ge=0, le=100)
     default_tax_rate: Decimal = Field(ge=0, le=1)
-    line_items: list[Item] = Field(min_length=1)
+    line_items: list[Item | CappedItem] = Field(min_length=1)
 
 
 class Review(BaseModel):

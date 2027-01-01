@@ -1,0 +1,66 @@
+{
+  "test": {
+    "baseline": {
+      "cases": 215,
+      "clean": 110,
+      "clean_blocked": 61,
+      "correct_decision": 60,
+      "decision_accuracy": 0.27906976744186046,
+      "exact_issues": 87,
+      "f1": 0.31759656652360513,
+      "fn": 31,
+      "fp": 287,
+      "missed_block": 0,
+      "precision": 0.20498614958448755,
+      "recall": 0.7047619047619048,
+      "tp": 74
+    },
+    "candidate": {
+      "cases": 215,
+      "clean": 110,
+      "clean_blocked": 63,
+      "correct_decision": 78,
+      "decision_accuracy": 0.3627906976744186,
+      "exact_issues": 88,
+      "f1": 0.38242894056847543,
+      "fn": 31,
+      "fp": 208,
+      "missed_block": 0,
+      "precision": 0.2624113475177305,
+      "recall": 0.7047619047619048,
+      "tp": 74
+    }
+  },
+  "train": {
+    "baseline": {
+      "cases": 860,
+      "clean": 440,
+      "clean_blocked": 284,
+      "correct_decision": 219,
+      "decision_accuracy": 0.25465116279069766,
+      "exact_issues": 293,
+      "f1": 0.28738690792974986,
+      "fn": 150,
+      "fp": 1189,
+      "missed_block": 0,
+      "precision": 0.1850582590815627,
+      "recall": 0.6428571428571429,
+      "tp": 270
+    },
+    "candidate": {
+      "cases": 860,
+      "clean": 440,
+      "clean_blocked": 263,
+      "correct_decision": 292,
+      "decision_accuracy": 0.3395348837209302,
+      "exact_issues": 343,
+      "f1": 0.38461538461538464,
+      "fn": 115,
+      "fp": 861,
+      "missed_block": 0,
+      "precision": 0.26157804459691253,
+      "recall": 0.7261904761904762,
+      "tp": 305
+    }
+  }
+}

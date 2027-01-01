@@ -1,0 +1,581 @@
+{
+  "abt_buy": {
+    "baseline": {
+      "build_us": 0.0,
+      "pairwise": {
+        "accuracy": 0.9992494230317436,
+        "f1": 0.48427299703264093,
+        "false_match_rate": 0.00017377020835134435,
+        "fn": 668,
+        "fp": 201,
+        "n": 1157776,
+        "precision": 0.6699507389162561,
+        "recall": 0.379182156133829,
+        "tn": 1156499,
+        "tp": 408
+      },
+      "ranking": {
+        "accepted_precision": 0.8523489932885906,
+        "accepted_recall": 0.354089219330855,
+        "actions": {
+          "accept": 447,
+          "reject": 281,
+          "review": 348
+        },
+        "correct_accept": 381,
+        "latency": {
+          "p50_us": 19548.8,
+          "p95_us": 24558.9
+        },
+        "mrr": 0.5850808249380586,
+        "n": 1076,
+        "no_match_false_accept_rate": null,
+        "review_rate": 0.32342007434944237,
+        "spurious_accept": 0,
+        "unique_top1": 0.5455390334572491,
+        "with_match": 1076,
+        "without_match": 0,
+        "wrong_selection": 66
+      }
+    },
+    "selected": {
+      "build_us": 35783.6,
+      "pairwise": {
+        "accuracy": 0.9995214963861748,
+        "f1": 0.6786542923433875,
+        "false_match_rate": 5.446528918474972e-05,
+        "fn": 491,
+        "fp": 63,
+        "n": 1157776,
+        "precision": 0.9027777777777778,
+        "recall": 0.5436802973977695,
+        "tn": 1156637,
+        "tp": 585
+      },
+      "ranking": {
+        "accepted_precision": 0.964824120603015,
+        "accepted_recall": 0.5353159851301115,
+        "actions": {
+          "accept": 597,
+          "reject": 66,
+          "review": 413
+        },
+        "correct_accept": 576,
+        "latency": {
+          "p50_us": 11415.0,
+          "p95_us": 12878.9
+        },
+        "mrr": 0.864573137432582,
+        "n": 1076,
+        "no_match_false_accept_rate": null,
+        "review_rate": 0.38382899628252787,
+        "spurious_accept": 0,
+        "unique_top1": 0.8122676579925651,
+        "with_match": 1076,
+        "without_match": 0,
+        "wrong_selection": 21
+      }
+    }
+  },
+  "adapter_sha256": "d12fcafd0fc7fc29ffe8c9b464e8daf80931c140c7c5e8217e8012a0ec72e200",
+  "holdout": {
+    "n": 2942,
+    "sha256": "73f274345f67c9f122e5ededdce3f0443b9a06f18cfe77702242474654e4891a"
+  },
+  "invoice_simulation": {
+    "masked": {
+      "test": {
+        "baseline": {
+          "confusion": {
+            "PASS->PASS": 49,
+            "PASS->REJECT": 42,
+            "PASS->REVIEW": 19,
+            "REVIEW->REJECT": 94,
+            "REVIEW->REVIEW": 11
+          },
+          "decision_accuracy": 0.27906976744186046,
+          "f1": 0.31759656652360513,
+          "fn": 31,
+          "fp": 287,
+          "n": 215,
+          "pass_vs_block_accuracy": 0.7162790697674418,
+          "precision": 0.20498614958448755,
+          "recall": 0.7047619047619048,
+          "tp": 74
+        },
+        "selected": {
+          "confusion": {
+            "PASS->PASS": 47,
+            "PASS->REVIEW": 63,
+            "REVIEW->REJECT": 71,
+            "REVIEW->REVIEW": 34
+          },
+          "decision_accuracy": 0.3767441860465116,
+          "f1": 0.3446601941747573,
+          "fn": 34,
+          "fp": 236,
+          "n": 215,
+          "pass_vs_block_accuracy": 0.7069767441860465,
+          "precision": 0.23127035830618892,
+          "recall": 0.6761904761904762,
+          "tp": 71
+        }
+      },
+      "train": {
+        "baseline": {
+          "confusion": {
+            "PASS->PASS": 156,
+            "PASS->REJECT": 165,
+            "PASS->REVIEW": 119,
+            "REVIEW->REJECT": 357,
+            "REVIEW->REVIEW": 63
+          },
+          "decision_accuracy": 0.25465116279069766,
+          "f1": 0.28738690792974986,
+          "fn": 150,
+          "fp": 1189,
+          "n": 860,
+          "pass_vs_block_accuracy": 0.6697674418604651,
+          "precision": 0.1850582590815627,
+          "recall": 0.6428571428571429,
+          "tp": 270
+        },
+        "selected": {
+          "confusion": {
+            "PASS->PASS": 167,
+            "PASS->REVIEW": 273,
+            "REVIEW->REJECT": 296,
+            "REVIEW->REVIEW": 124
+          },
+          "decision_accuracy": 0.3383720930232558,
+          "f1": 0.3557692307692308,
+          "fn": 124,
+          "fp": 948,
+          "n": 860,
+          "pass_vs_block_accuracy": 0.6825581395348838,
+          "precision": 0.2379421221864952,
+          "recall": 0.7047619047619048,
+          "tp": 296
+        }
+      }
+    },
+    "with_sku": {
+      "cases": 2500,
+      "changed_with_sku": 0
+    }
+  },
+  "selection_sha256": "f48f83ddab02bd5fbedfccddf22b9013877f6bedd3c4436958de1eef76d46939",
+  "synthetic": {
+    "compliance": {
+      "overall": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 96,
+          "REJECT->REJECT": 192,
+          "REVIEW->REVIEW": 192
+        },
+        "exact_issues": 480,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "n": 480,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 480
+      }
+    },
+    "robustness": {
+      "abbreviation": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "abbreviation_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "clean": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_attributes": {
+        "decision_accuracy": 0.7,
+        "decisions": {
+          "PASS->PASS": 120,
+          "PASS->REVIEW": 72,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 129,
+        "f1": 0.463768115942029,
+        "fn": 0,
+        "fp": 111,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 63,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 0.525,
+          "present": 192,
+          "recall": 0.328125,
+          "reject": 48,
+          "review": 72,
+          "silent_wrong_pass": 57,
+          "spurious_accept": 0,
+          "wrong_selection": 57
+        },
+        "n": 240,
+        "precision": 0.3018867924528302,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_attributes_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "ocr": {
+        "decision_accuracy": 0.1,
+        "decisions": {
+          "PASS->REJECT": 107,
+          "PASS->REVIEW": 85,
+          "REJECT->REJECT": 24,
+          "REJECT->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 0.16666666666666666,
+        "fn": 24,
+        "fp": 216,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 131,
+          "review": 109,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.1,
+        "recall": 0.5,
+        "tp": 24
+      },
+      "ocr_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "wrong_collision": {
+        "decision_accuracy": 0.0,
+        "decisions": {
+          "PASS->REVIEW": 192,
+          "REJECT->REVIEW": 48
+        },
+        "exact_issues": 0,
+        "f1": 0.0,
+        "fn": 48,
+        "fp": 240,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 0,
+          "review": 240,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "wrong_unknown": {
+        "decision_accuracy": 0.2,
+        "decisions": {
+          "PASS->REJECT": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 48,
+        "f1": 0.3333333333333333,
+        "fn": 0,
+        "fp": 192,
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 240,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.2,
+        "recall": 1.0,
+        "tp": 48
+      }
+    }
+  },
+  "wdc_holdout": {
+    "baseline": {
+      "latency": {
+        "actions": {
+          "accept": 427,
+          "reject": 108,
+          "review": 304
+        },
+        "build": null,
+        "cold": {
+          "p50_us": 124.1,
+          "p95_us": 260.7
+        },
+        "prepared": {
+          "p50_us": 124.1,
+          "p95_us": 260.7
+        }
+      },
+      "pairwise": {
+        "accuracy": 0.5193745751189667,
+        "f1": 0.4731743666169896,
+        "false_match_rate": 0.04287245444801715,
+        "fn": 1374,
+        "fp": 40,
+        "n": 2942,
+        "precision": 0.9407407407407408,
+        "recall": 0.3160776505724241,
+        "tn": 893,
+        "tp": 635
+      },
+      "ranking": {
+        "accepted_precision": 0.9461358313817331,
+        "accepted_recall": 0.4969249692496925,
+        "actions": {
+          "accept": 427,
+          "reject": 108,
+          "review": 304
+        },
+        "correct_accept": 404,
+        "false_reject": 89,
+        "mrr": 0.9422430378149936,
+        "n": 839,
+        "no_match_false_accept_rate": 0.07692307692307693,
+        "review_rate": 0.36233611442193087,
+        "spurious_accept": 2,
+        "unique_top1": 0.7650676506765067,
+        "with_match": 813,
+        "without_match": 26,
+        "wrong_selection": 21
+      }
+    },
+    "pairs": 2942,
+    "queries": 870,
+    "selected": {
+      "latency": {
+        "actions": {
+          "accept": 569,
+          "reject": 43,
+          "review": 227
+        },
+        "build": {
+          "p50_us": 206.9,
+          "p95_us": 442.3
+        },
+        "cold": {
+          "p50_us": 319.7,
+          "p95_us": 633.6
+        },
+        "prepared": {
+          "p50_us": 108.8,
+          "p95_us": 192.1
+        }
+      },
+      "pairwise": {
+        "accuracy": 0.6349422161794698,
+        "f1": 0.6403215003348962,
+        "false_match_rate": 0.022508038585209004,
+        "fn": 1053,
+        "fp": 21,
+        "n": 2942,
+        "precision": 0.9785056294779939,
+        "recall": 0.4758586361373818,
+        "tn": 912,
+        "tp": 956
+      },
+      "ranking": {
+        "accepted_precision": 0.984182776801406,
+        "accepted_recall": 0.6888068880688807,
+        "actions": {
+          "accept": 569,
+          "reject": 43,
+          "review": 227
+        },
+        "correct_accept": 560,
+        "false_reject": 27,
+        "mrr": 0.978269782697827,
+        "n": 839,
+        "no_match_false_accept_rate": 0.038461538461538464,
+        "review_rate": 0.27056019070321813,
+        "spurious_accept": 1,
+        "unique_top1": 0.948339483394834,
+        "with_match": 813,
+        "without_match": 26,
+        "wrong_selection": 8
+      }
+    },
+    "singletons": 31
+  }
+}

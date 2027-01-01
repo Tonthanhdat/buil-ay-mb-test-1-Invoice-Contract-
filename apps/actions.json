@@ -1,0 +1,16 @@
+{
+  "PASS": "Đề xuất phê duyệt hóa đơn.",
+  "REVIEW": "Kiểm tra các cảnh báo trước khi phê duyệt.",
+  "REJECT": "Tạm dừng thanh toán và yêu cầu nhà cung cấp điều chỉnh hóa đơn.",
+  "Info": "Trong ngưỡng cho phép. Ghi nhận để theo dõi.",
+  "CURRENCY_MISMATCH": "Yêu cầu xuất lại hóa đơn theo tiền tệ của hợp đồng.",
+  "MISSING_ITEM_INFO": "Yêu cầu nhà cung cấp bổ sung thông tin sản phẩm còn thiếu trên hóa đơn.",
+  "OUT_OF_CONTRACT": "Yêu cầu bổ sung phụ lục hoặc loại dòng hàng này.",
+  "PRICE_VARIANCE": "Yêu cầu điều chỉnh đơn giá theo hợp đồng.",
+  "QUANTITY_MISMATCH": "Kiểm tra biên bản giao nhận và xác nhận lại số lượng.",
+  "PAYMENT_TERMS_MISMATCH": "Xác nhận lại hạn thanh toán với nhà cung cấp.",
+  "TAX_RATE_MISMATCH": "Kiểm tra thuế suất và cách làm tròn.",
+  "LINE_MATCH_REVIEW": "Đối chiếu mã hàng, kích cỡ và màu sắc trước khi ghép dòng.",
+  "ARITHMETIC_ERROR": "Tính lại thành tiền từ số lượng và đơn giá.",
+  "fallback": "Kiểm tra chứng từ gốc và bổ sung dữ liệu còn thiếu."
+}
