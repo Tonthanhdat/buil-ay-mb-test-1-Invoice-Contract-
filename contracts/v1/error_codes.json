@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "technical": ["ERR_PDF_CORRUPT","ERR_OCR_TIMEOUT","ERR_CONTRACT_INVALID","ERR_STORAGE_IO","ERR_PIPELINE"],
+  "business": {
+    "CURRENCY_MISMATCH": ["Critical"],
+    "OUT_OF_CONTRACT": ["Critical"],
+    "PRICE_VARIANCE": ["Critical","Info"],
+    "TAX_RATE_MISMATCH": ["Warning"],
+    "PAYMENT_TERMS_MISMATCH": ["Warning"],
+    "LINE_MATCH_REVIEW": ["Warning"],
+    "ARITHMETIC_ERROR": ["Critical","Warning"],
+    "QUANTITY_MISMATCH": ["Critical"],
+    "MISSING_CURRENCY": ["Warning"],
+    "MISSING_NET_TERMS": ["Warning"],
+    "MISSING_TAX_RATE": ["Warning"],
+    "NO_ITEMS": ["Warning"],
+    "UNPARSED_ROW": ["Warning"]
+  }
+}

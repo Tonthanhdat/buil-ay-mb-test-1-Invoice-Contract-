@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "session_id": "ses_20270101_abcd1234ef56",
+  "status": "COMPLETED",
+  "poll_after_ms": 1200,
+  "contract_id": "SOW-37451664",
+  "invoice_sha256": "d099d5c08053ed664028af20b8e2d4179176a1b02cb62c8e5cb1cbfb9775abd2",
+  "contract_sha256": "bb85ad1473b4bc518c51006af64040885ee4704d04a2c26b47781e215331c435",
+  "pipeline_version": "1.0.0",
+  "decision": "REJECT",
+  "latency_ms": {
+    "ocr_ms": 50,
+    "match_ms": 2,
+    "total_ms": 55
+  },
+  "discrepancies": [
+    {
+      "code": "PRICE_VARIANCE",
+      "severity": "Critical",
+      "expected": "30.00",
+      "actual": "36.00",
+      "evidence": {
+        "page_number": 2,
+        "bbox": [
+          0.08403361344537816,
+          0.26470784166929556,
+          0.7788231088333771,
+          0.28399168907038674
+        ],
+        "raw_text": "Lotto Classic Red 1 36.00 36.00",
+        "source": "text_layer"
+      },
+      "line": 2
+    }
+  ],
+  "artifacts": {
+    "pdf_pages_url": "/sessions/ses_20270101_abcd1234ef56/pages"
+  },
+  "extraction": {
+    "schema_version": "1.0",
+    "header": {
+      "invoice_number": {
+        "value": "INV-1042",
+        "evidence": {
+          "page_number": 1,
+          "bbox": [
+            0.08403361344537816,
+            0.055047504126034555,
+            0.42309239491695116,
+            0.09094774694737233
+          ],
+          "raw_text": "INVOICE #INV-1042",
+          "source": "text_layer"
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "evidence": {
+          "page_number": 1,
+          "bbox": [
+            0.08403361344537816,
+            0.11276721727819737,
+            0.2422218899766938,
+            0.13561282305139827
+          ],
+          "raw_text": "Currency: USD",
+          "source": "text_layer"
+        }
+      },
+      "net_terms": {
+        "value": "Net 30",
+        "evidence": {
+          "page_number": 1,
+          "bbox": [
+            0.08403361344537816,
+            0.13561285023451417,
+            0.2330924410779937,
+            0.15845846506875372
+          ],
+          "raw_text": "Terms: Net 30",
+          "source": "text_layer"
+        }
+      },
+      "tax_rate": {
+        "value": "0.0909",
+        "evidence": {
+          "page_number": 1,
+          "bbox": [
+            0.08403361344537816,
+            0.15845848319083097,
+            0.2645277263737526,
+            0.18130409802507053
+          ],
+          "raw_text": "Tax Rate: 0.0909",
+          "source": "text_layer"
+        }
+      }
+    },
+    "line_items": [
+      {
+        "sku": null,
+        "description": "PUMA Runner XR42 Blue",
+        "qty": "2",
+        "unit_price": "19.9880",
+        "line_total": "39.98",
+        "evidence": {
+          "page_number": 1,
+          "bbox": [
+            0.08403361344537816,
+            0.26470784166929556,
+            0.7788231088333771,
+            0.28399168907038674
+          ],
+          "raw_text": "PUMA Runner XR42 Blue 2 19.9880 39.98",
+          "source": "text_layer"
+        }
+      },
+      {
+        "sku": null,
+        "description": "Lotto Classic Red",
+        "qty": "1",
+        "unit_price": "36.00",
+        "line_total": "36.00",
+        "evidence": {
+          "page_number": 2,
+          "bbox": [
+            0.08403361344537816,
+            0.26470784166929556,
+            0.7788231088333771,
+            0.28399168907038674
+          ],
+          "raw_text": "Lotto Classic Red 1 36.00 36.00",
+          "source": "text_layer"
+        }
+      }
+    ],
+    "page_count": 2,
+    "uncertain": []
+  },
+  "draft_email": "Kính gửi Quý đối tác,\nVui lòng kiểm tra các mục sau theo hợp đồng SOW-37451664\n- Dòng 2 • PRICE_VARIANCE (36.00 → 30.00)\nTrân trọng.",
+  "reviews": []
+}

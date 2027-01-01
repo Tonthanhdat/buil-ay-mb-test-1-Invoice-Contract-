@@ -1,0 +1,147 @@
+{
+  "$defs": {
+    "Evidence": {
+      "properties": {
+        "page_number": {
+          "minimum": 1,
+          "title": "Page Number",
+          "type": "integer"
+        },
+        "bbox": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bbox",
+          "type": "array"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "text_layer",
+            "ocr"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_number",
+        "bbox",
+        "raw_text",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FieldValue": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "title": "FieldValue",
+      "type": "object"
+    },
+    "Row": {
+      "properties": {
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sku"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "qty": {
+          "title": "Qty",
+          "type": "string"
+        },
+        "unit_price": {
+          "title": "Unit Price",
+          "type": "string"
+        },
+        "line_total": {
+          "title": "Line Total",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "sku",
+        "description",
+        "qty",
+        "unit_price",
+        "line_total",
+        "evidence"
+      ],
+      "title": "Row",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "header": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldValue"
+      },
+      "title": "Header",
+      "type": "object"
+    },
+    "line_items": {
+      "items": {
+        "$ref": "#/$defs/Row"
+      },
+      "title": "Line Items",
+      "type": "array"
+    },
+    "page_count": {
+      "minimum": 1,
+      "title": "Page Count",
+      "type": "integer"
+    },
+    "uncertain": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Uncertain",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "header",
+    "line_items",
+    "page_count",
+    "uncertain"
+  ],
+  "title": "Extraction",
+  "type": "object"
+}

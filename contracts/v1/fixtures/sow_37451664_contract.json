@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "contract_id": "SOW-37451664",
+  "currency": "USD",
+  "net_terms": "Net 30",
+  "allowed_variance_pct": "2.0",
+  "default_tax_rate": "0.0909",
+  "line_items": [
+    {"sku": null, "description": "PUMA Runner XR42 Blue", "qty": 2, "unit_price": "19.9880"},
+    {"sku": null, "description": "Lotto Classic Red", "qty": 1, "unit_price": "30.00"}
+  ]
+}

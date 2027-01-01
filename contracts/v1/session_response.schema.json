@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "Artifacts": {
+      "properties": {
+        "pdf_pages_url": {
+          "title": "Pdf Pages Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pdf_pages_url"
+      ],
+      "title": "Artifacts",
+      "type": "object"
+    },
+    "Completed": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "COMPLETED",
+          "title": "Status",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "title": "Poll After Ms",
+          "type": "integer"
+        },
+        "contract_id": {
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "invoice_sha256": {
+          "title": "Invoice Sha256",
+          "type": "string"
+        },
+        "contract_sha256": {
+          "title": "Contract Sha256",
+          "type": "string"
+        },
+        "pipeline_version": {
+          "title": "Pipeline Version",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "PASS",
+            "REVIEW",
+            "REJECT"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "latency_ms": {
+          "$ref": "#/$defs/Latency"
+        },
+        "discrepancies": {
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "title": "Discrepancies",
+          "type": "array"
+        },
+        "artifacts": {
+          "$ref": "#/$defs/Artifacts"
+        },
+        "extraction": {
+          "$ref": "#/$defs/Extraction"
+        },
+        "draft_email": {
+          "title": "Draft Email",
+          "type": "string"
+        },
+        "reviews": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Reviews",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "status",
+        "poll_after_ms",
+        "contract_id",
+        "invoice_sha256",
+        "contract_sha256",
+        "pipeline_version",
+        "decision",
+        "latency_ms",
+        "discrepancies",
+        "artifacts",
+        "extraction",
+        "draft_email",
+        "reviews"
+      ],
+      "title": "Completed",
+      "type": "object"
+    },
+    "Evidence": {
+      "properties": {
+        "page_number": {
+          "minimum": 1,
+          "title": "Page Number",
+          "type": "integer"
+        },
+        "bbox": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bbox",
+          "type": "array"
+        },
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "text_layer",
+            "ocr"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_number",
+        "bbox",
+        "raw_text",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Extraction": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "header": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldValue"
+          },
+          "title": "Header",
+          "type": "object"
+        },
+        "line_items": {
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "title": "Line Items",
+          "type": "array"
+        },
+        "page_count": {
+          "minimum": 1,
+          "title": "Page Count",
+          "type": "integer"
+        },
+        "uncertain": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Uncertain",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "header",
+        "line_items",
+        "page_count",
+        "uncertain"
+      ],
+      "title": "Extraction",
+      "type": "object"
+    },
+    "Failed": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "FAILED",
+          "title": "Status",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "title": "Poll After Ms",
+          "type": "integer"
+        },
+        "error_code": {
+          "title": "Error Code",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "status",
+        "poll_after_ms",
+        "error_code",
+        "error"
+      ],
+      "title": "Failed",
+      "type": "object"
+    },
+    "FieldValue": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "title": "FieldValue",
+      "type": "object"
+    },
+    "Issue": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "Critical",
+            "Warning",
+            "Info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "string"
+        },
+        "actual": {
+          "title": "Actual",
+          "type": "string"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Line"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "expected",
+        "actual",
+        "evidence",
+        "line"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "Latency": {
+      "properties": {
+        "ocr_ms": {
+          "title": "Ocr Ms",
+          "type": "number"
+        },
+        "match_ms": {
+          "title": "Match Ms",
+          "type": "number"
+        },
+        "total_ms": {
+          "title": "Total Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ocr_ms",
+        "match_ms",
+        "total_ms"
+      ],
+      "title": "Latency",
+      "type": "object"
+    },
+    "Pending": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "QUEUED",
+            "OCR_RUNNING",
+            "MATCHING_RUNNING"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "poll_after_ms": {
+          "title": "Poll After Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "status",
+        "poll_after_ms"
+      ],
+      "title": "Pending",
+      "type": "object"
+    },
+    "Row": {
+      "properties": {
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sku"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "qty": {
+          "title": "Qty",
+          "type": "string"
+        },
+        "unit_price": {
+          "title": "Unit Price",
+          "type": "string"
+        },
+        "line_total": {
+          "title": "Line Total",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "sku",
+        "description",
+        "qty",
+        "unit_price",
+        "line_total",
+        "evidence"
+      ],
+      "title": "Row",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/Completed"
+    },
+    {
+      "$ref": "#/$defs/Failed"
+    },
+    {
+      "$ref": "#/$defs/Pending"
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "$defs": {
+    "Config": {
+      "properties": {
+        "dpi": {
+          "maximum": 300,
+          "minimum": 100,
+          "title": "Dpi",
+          "type": "integer"
+        },
+        "match_review_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Match Review Min",
+          "type": "number"
+        },
+        "match_accept_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Match Accept Min",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dpi",
+        "match_review_min",
+        "match_accept_min"
+      ],
+      "title": "Config",
+      "type": "object"
+    },
+    "Contract": {
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "contract_id": {
+          "title": "Contract Id",
+          "type": "string"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "net_terms": {
+          "title": "Net Terms",
+          "type": "string"
+        },
+        "allowed_variance_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Allowed Variance Pct"
+        },
+        "default_tax_rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Default Tax Rate"
+        },
+        "line_items": {
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "minItems": 1,
+          "title": "Line Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "contract_id",
+        "currency",
+        "net_terms",
+        "allowed_variance_pct",
+        "default_tax_rate",
+        "line_items"
+      ],
+      "title": "Contract",
+      "type": "object"
+    },
+    "Item": {
+      "properties": {
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sku"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "qty": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Qty"
+        },
+        "unit_price": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Unit Price"
+        }
+      },
+      "required": [
+        "description",
+        "qty",
+        "unit_price"
+      ],
+      "title": "Item",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "session_id": {
+      "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "file_uri": {
+      "pattern": "^file:///",
+      "title": "File Uri",
+      "type": "string"
+    },
+    "contract_json": {
+      "$ref": "#/$defs/Contract"
+    },
+    "config": {
+      "$ref": "#/$defs/Config"
+    }
+  },
+  "required": [
+    "schema_version",
+    "session_id",
+    "file_uri",
+    "contract_json",
+    "config"
+  ],
+  "title": "Job",
+  "type": "object"
+}
