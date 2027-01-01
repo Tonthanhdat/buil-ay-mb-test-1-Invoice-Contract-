@@ -196,7 +196,41 @@ class Sessions(unittest.TestCase):
         for filename in ["contract.json", "invoice.pdf"]:
             self.client.get("/samples/" + filename).raise_for_status()
         with patch.dict(os.environ, INVOICE_TOKENS="{}"):
-            self.assertEqual(self.client.get("/me").status_code, 503)
+            self.assertEqual(self.client.get("/me").status_code, 401)
+
+    def test_password_session(self):
+        from apps.api.access import COOKIE, create_account
+        from db.db import database
+
+        del self.client.headers["Authorization"]
+        login = {"username": "test.person", "password": "local-test-password"}
+        self.assertEqual(self.client.post("/auth/login", json=login).status_code, 503)
+        create_account(login["username"], "operator", login["password"])
+        wrong = self.client.post("/auth/login", json={**login, "password": "wrong"})
+        self.assertEqual(wrong.status_code, 401)
+        response = self.client.post("/auth/login", json=login).raise_for_status()
+        self.assertIn("HttpOnly", response.headers["set-cookie"])
+        self.assertIn("SameSite=strict", response.headers["set-cookie"])
+        self.assertEqual(
+            response.json(), {"actor_id": "test.person", "role": "operator"}
+        )
+        self.assertEqual(self.client.get("/me").json(), response.json())
+        self.assertEqual(self.submit()["status"], "COMPLETED")
+        self.assertEqual(
+            self.client.post(self.url + "/decision", json={}).status_code, 403
+        )
+        cookie = self.client.cookies[COOKIE]
+        self.client.post("/auth/logout").raise_for_status()
+        self.assertEqual(
+            self.client.get(
+                "/me", headers={"Cookie": COOKIE + "=" + cookie}
+            ).status_code,
+            401,
+        )
+        self.client.post("/auth/login", json=login).raise_for_status()
+        with database() as db:
+            db.execute("UPDATE logins SET expires=0")
+        self.assertEqual(self.client.get("/me").status_code, 401)
 
     def test_guards(self):
         self.assertEqual(

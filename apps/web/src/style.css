@@ -223,3 +223,40 @@ textarea {
 button:disabled {
   cursor: not-allowed;
 }
+
+.login {
+  max-width: 420px;
+  padding: clamp(28px, 10vh, 120px) 16px;
+}
+.login form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(20px, 5vw, 36px);
+  gap: 18px;
+}
+.login h1 {
+  margin: 10px 0 -14px;
+  font-size: 28px;
+}
+.login p {
+  margin: 0;
+}
+.login input {
+  font-weight: 400;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #bccbd4;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+.login input:focus {
+  outline: 2px solid #096858;
+  outline-offset: 2px;
+}
+.login button {
+  font-size: 16px;
+}
+.login a {
+  text-align: center;
+}

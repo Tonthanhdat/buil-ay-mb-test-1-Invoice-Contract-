@@ -106,13 +106,15 @@ import page1 from "../../../contracts/v1/fixtures/1.png";
 import page2 from "../../../contracts/v1/fixtures/2.png";
 const mock = new URLSearchParams(location.search).has("mock");
 
-async function request(token, url, options = {}, binary = false) {
+async function request(url, options = {}, binary = false) {
   const res = await fetch(url, {
     signal: AbortSignal.timeout(30000),
     ...options,
-    headers: { ...options.headers, Authorization: "Bearer " + token },
+    credentials: "same-origin",
   });
   if (!res.ok) {
+    if (res.status === 401 && url !== "/me" && url !== "/auth/login")
+      location.reload();
     const body = await res.json().catch(() => ({}));
     throw Error(
       [body.error_code, body.message || res.statusText]
@@ -123,14 +125,14 @@ async function request(token, url, options = {}, binary = false) {
   return binary ? res.blob() : res.json();
 }
 
-function PageImage({ token, src, ...props }) {
+function PageImage({ src, ...props }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   React.useEffect(() => {
     if (mock) return;
     let objectUrl,
       disposed = false;
-    request(token, src, {}, true)
+    request(src, {}, true)
       .then((blob) => {
         if (!disposed) {
           objectUrl = URL.createObjectURL(blob);
@@ -144,7 +146,7 @@ function PageImage({ token, src, ...props }) {
       disposed = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [src, token]);
+  }, [src]);
   if (failed) return <p role="alert">Không tải được {props.alt}</p>;
   return mock || url ? (
     <img {...props} src={mock ? src : url} />
@@ -157,7 +159,15 @@ function App() {
   const [auth, setAuth] = useState(null);
   const [reason, setReason] = useState("");
   const retry = React.useRef(null);
-  const api = (url, opts) => request(auth.token, url, opts);
+  const api = request;
+  const [checking, setChecking] = useState(!mock);
+  React.useEffect(() => {
+    if (mock) return;
+    request("/me")
+      .then(setAuth)
+      .catch(() => setAuth(null))
+      .finally(() => setChecking(false));
+  }, []);
   const [session, setSession] = useState(mock ? fixture : {});
   const [active, setActive] = useState(null);
   const [filter, setFilter] = useState("All");
@@ -260,7 +270,6 @@ function App() {
     setBusy(true);
     try {
       const blob = await request(
-        auth.token,
         base +
           "/report?format=" +
           format +
@@ -284,35 +293,63 @@ function App() {
     }
   }
 
+  if (checking) return <main role="status">Đang kiểm tra phiên…</main>;
   if (!mock && !auth)
     return (
-      <main>
-        <header>◈ Invoice Desk</header>
-        <h1>Đăng nhập để đối soát hóa đơn</h1>
+      <main className="login">
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            const token = e.currentTarget.elements.token.value.trim();
+            const fields = e.currentTarget.elements;
+            const username = fields.username.value.trim();
+            const password = fields.password.value;
+            setError("");
             setBusy(true);
             try {
-              const user = await request(token, "/me");
-              setAuth({ ...user, token });
-              setError("");
+              setAuth(
+                await request("/auth/login", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ username, password }),
+                }),
+              );
             } catch (e) {
+              fields.password.value = "";
               setError(e.message);
             } finally {
               setBusy(false);
             }
           }}
         >
+          <header>◈ Invoice Desk</header>
+          <h1>Đăng nhập</h1>
+          <p>Đối soát hóa đơn và kiểm tra chứng từ.</p>
           <label>
-            Bearer token
-            <input name="token" type="password" autoComplete="off" required />
+            Tên đăng nhập
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              required
+              maxLength={100}
+            />
           </label>
-          <button disabled={busy}>Đăng nhập</button>
+          <label>
+            Mật khẩu
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              maxLength={256}
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy}>
+            {busy ? "Đang đăng nhập…" : "Đăng nhập"}
+          </button>
           <a href="?mock">Xem mẫu chỉ đọc</a>
         </form>
-        {error && <p role="alert">{error}</p>}
       </main>
     );
 
@@ -356,7 +393,16 @@ function App() {
           <button
             disabled={busy}
             className="light"
-            onClick={() => location.reload()}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await request("/auth/logout", { method: "POST" });
+                location.reload();
+              } catch (e) {
+                setError(e.message);
+                setBusy(false);
+              }
+            }}
           >
             Đăng xuất
           </button>
@@ -577,7 +623,6 @@ function App() {
                 return (
                   <div className="page" key={session.session_id + i}>
                     <PageImage
-                      token={auth?.token}
                       onLoad={() => {
                         if (active && i + 1 <= active.page_number)
                           scrollToEvidence();

@@ -10,11 +10,14 @@ sequenceDiagram
     participant C as C - OCR & Extraction
     participant D as D - Matching & Compliance
 
-    User->>A: Đăng nhập bằng Bearer token
+    User->>A: Nhập tên đăng nhập và mật khẩu
+    A->>B: POST /auth/login
+    B->>E: Xác minh tài khoản và lưu phiên 8 giờ
+    B-->>A: Cookie HttpOnly, actor_id, role
     A->>B: GET /me
     B-->>A: actor_id, role
     User->>A: Chọn invoice.pdf và contract.json
-    A->>B: POST /sessions (Bearer, multipart)
+    A->>B: POST /sessions (cookie phiên, multipart)
     B->>B: Auth/RBAC, MIME, kích thước, chữ ký tệp, schema JSON
     break Không đủ quyền hoặc dữ liệu sai
         B-->>A: 401 / 403 / 411 / 413 / 415 / 422
@@ -66,7 +69,7 @@ sequenceDiagram
             end
         and Polling của A
             loop Còn xử lý, chờ từ 1.2 đến 2 giây
-                A->>B: GET /sessions/{id} (Bearer)
+                A->>B: GET /sessions/{id} (cookie phiên)
                 B->>E: Đọc phiên
                 B-->>A: Trạng thái, kết quả hoặc error_code
                 break Hết 240 giây
@@ -78,7 +81,7 @@ sequenceDiagram
     alt FAILED
         A-->>User: Hiện lỗi và nút Thử lại
         User->>A: Thử lại
-        A->>B: POST /sessions/{id}/retry (Bearer)
+        A->>B: POST /sessions/{id}/retry (cookie phiên)
         B->>B: Kiểm tra quyền và hash tệp gốc
         B-->>A: 200 nếu có kết quả, 202 nếu cần polling
     else COMPLETED
@@ -87,7 +90,7 @@ sequenceDiagram
         A-->>User: Cuộn tới page_number và tô bbox
         opt Duyệt phiên
             User->>A: Approve / Review / Reject và lý do
-            A->>B: POST /sessions/{id}/decision (Bearer, actor_id, snapshot_hash, decision, reason)
+            A->>B: POST /sessions/{id}/decision (cookie phiên, actor_id, snapshot_hash, decision, reason)
             B->>B: Xác thực reviewer, giới hạn 16 KiB, kiểm tra JSON và actor_id
             alt Không đủ quyền hoặc sai dữ liệu
                 B-->>A: 401 / 403 / 411 / 413 / 415 / 422
@@ -103,8 +106,8 @@ sequenceDiagram
             end
         end
         User->>A: Tải JSON hoặc Markdown
-        A->>B: GET /sessions/{id}/report (Bearer, actor_id, snapshot_hash, format)
-        B->>B: Đối chiếu actor_id với token
+        A->>B: GET /sessions/{id}/report (cookie phiên, actor_id, snapshot_hash, format)
+        B->>B: Đối chiếu actor_id với phiên đăng nhập
         B->>E: Đọc đúng phiên và snapshot
         B->>E: Ghi export_id, actor_id, snapshot_hash, thời gian UTC, format
         B-->>A: Báo cáo kèm thông tin kiểm toán

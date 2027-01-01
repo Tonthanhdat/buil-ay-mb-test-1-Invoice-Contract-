@@ -9,19 +9,22 @@ Từ thư mục gốc trên Linux với Python 3.12, Node.js 22.12+ hoặc 24, n
 ```bash
 make setup
 make ocr
-export INVOICE_TOKENS="$(.venv/bin/python -m apps.api.access)"
+.venv/bin/python -m apps.api.access demo --role reviewer
 make run
 ```
 
 Trên Windows khi đã cài phụ thuộc, chạy trong PowerShell tại thư mục dự án.
 
 ```powershell
-$env:INVOICE_TOKENS = .\.venv\Scripts\python.exe -m apps.api.access
-($env:INVOICE_TOKENS | ConvertFrom-Json).PSObject.Properties.Name | Set-Clipboard
+.\.venv\Scripts\python.exe -m apps.api.access demo --role reviewer
 .\.venv\Scripts\python.exe -m uvicorn apps.api.main:app --host 127.0.0.1
 ```
 
-Lệnh tạo token ngẫu nhiên chỉ dành cho demo cục bộ. Dán token từ clipboard vào ô đăng nhập. Trên Linux dùng khóa trong biến JSON INVOICE_TOKENS. Mỗi khóa là token riêng, tối thiểu 32 ký tự ASCII, giá trị gồm actor_id và role. Cả nhóm dùng chung kho phiên. Viewer chỉ xem và tải báo cáo, operator được tải lên và thử lại, reviewer được duyệt. Dùng tên vai trò viết thường. Cấu hình thiếu trả 503. Token được gửi qua Authorization Bearer và giữ trong bộ nhớ trang. Không đưa token vào Git.
+Chạy lệnh tạo tài khoản một lần, nhập và xác nhận mật khẩu từ 12 đến 256 ký tự. Khi nhập, terminal không hiển thị mật khẩu. Những lần sau chỉ chạy lệnh khởi động máy chủ. Tài khoản nằm trong SQLite của thư mục INVOICE_DATA đang dùng. Không có mật khẩu mặc định.
+
+Đăng nhập bằng tên demo và mật khẩu đã chọn. Backend cấp cookie HttpOnly, SameSite Strict trong 8 giờ và thu hồi phiên khi đăng xuất. Giao diện không cần cấu hình INVOICE_TOKENS. Biến này chỉ dùng cho tích hợp API qua Bearer nếu cần.
+
+Tạo tài khoản khác bằng cách thay demo và chọn vai trò viewer (xem và xuất), operator (thêm tải lên và thử lại), reviewer (thêm duyệt). Các tài khoản dùng chung kho phiên.
 
 Mở [dashboard](http://127.0.0.1:8000), nhấn **Chạy mẫu** rồi chọn **PRICE_VARIANCE**. Trang 2 sẽ tô sáng dòng Lotto có đơn giá 36 USD so với 30 USD trong hợp đồng. Thử REVIEW rồi tải JSON để xem cả đề xuất REJECT và lịch sử duyệt. API tương tác ở [/docs](http://127.0.0.1:8000/docs).
 

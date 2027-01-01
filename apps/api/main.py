@@ -22,7 +22,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from contracts.models import Completed, Contract, Failed, Job, Pending, Receipt, Review
 from db.db import ROOT, database, init
 
-from .access import Principal, bearer, principal, uploader
+from .access import Principal, bearer, init_accounts, principal, router, uploader
 from .worker import StageError, child_env, run
 
 
@@ -58,6 +58,7 @@ def migrate_snapshots():
 @asynccontextmanager
 async def lifespan(app):
     init()
+    init_accounts()
     migrate_snapshots()
     # Serialize jobs; document parsing runs in a separate process.
     with ThreadPoolExecutor(max_workers=1) as worker:
@@ -66,16 +67,29 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(router)
 
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
     path = request.url.path.rstrip("/")
+    if request.method == "POST":
+        if request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}:
+            return await http_error(request, HTTPException(403, "Yêu cầu khác nguồn"))
+        if path == "/auth/login":
+            if (
+                request.headers.get("content-type", "").split(";")[0]
+                != "application/json"
+            ):
+                return await http_error(request, HTTPException(415, "Cần JSON"))
+            length = request.headers.get("content-length", "")
+            if not length.isdigit() or len(length) > 5 or int(length) > 8192:
+                return await http_error(request, HTTPException(413, "Dữ liệu quá lớn"))
     upload = path == "/sessions"
     decision = path.startswith("/sessions/") and path.endswith("/decision")
     if request.method == "POST" and (upload or decision):
         try:
-            user = principal(await bearer(request))
+            user = principal(request, await bearer(request))
             if upload:
                 uploader(user)
             elif user.role != "reviewer":
@@ -97,7 +111,7 @@ async def guard(request: Request, call_next):
         except HTTPException as exc:
             return await http_error(request, exc)
     response = await call_next(request)
-    if request.url.path.startswith(("/sessions", "/me")):
+    if request.url.path.startswith(("/sessions", "/me", "/auth/")):
         response.headers["Cache-Control"] = "private, no-store"
     return response
 
@@ -114,6 +128,10 @@ async def http_error(request, exc):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
+    if request.url.path.startswith("/auth/"):
+        return JSONResponse(
+            {"message": "Thông tin đăng nhập không hợp lệ."}, status_code=422
+        )
     return JSONResponse({"schema_version": "1.0", "message": str(exc)}, status_code=422)
 
 
