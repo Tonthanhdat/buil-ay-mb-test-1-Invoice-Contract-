@@ -1,0 +1,218 @@
+{
+  "external": {
+    "candidate_pairs": 1157776,
+    "catalogs": {
+      "abt.csv": {
+        "n": 1076,
+        "shared_wdc_titles": 0
+      },
+      "buy.csv": {
+        "n": 1076,
+        "shared_wdc_titles": 0
+      }
+    },
+    "links": 1076,
+    "scored": false,
+    "sha256": {
+      "abt.csv": "8370815f2beaeee938459397ef2343d99abf0a40506351ad8db9a70247e64a37",
+      "buy.csv": "75ca7059f38587af57f1843cefcb9a8fe3ad14ae21855ab17593d03f0f02cd82",
+      "gt.csv": "f78f39dc38609594fe9c8d0f7868a46e51c5684f0a1467b23f9c4a5af219ad7c"
+    },
+    "source": "https://raw.githubusercontent.com/AI-team-UoA/pyJedAI/eb446095f921af3207bbefd570cc65e818194419/data/ccer/D2/"
+  },
+  "sha256": {
+    "engine.py": "0ef438507b7b956f9f3b9d6fe0984718f8ca101e656ab3f4febf2b09cb237a4a",
+    "error_codes.json": "68293256bc854f7b31b5df1232ec9bb80e0b1ba781c460d522c0255456d9cfe3",
+    "models.py": "7ea83853517665c40da777d3feb417b9fa40c7591b5044ad5c84e96cb3b90b7b"
+  },
+  "splits": {
+    "excluded": {
+      "reserved_boundary_or_seen_title": 21744,
+      "valid_title_pair": 0
+    },
+    "manifest": {
+      "gs": {
+        "n": 37776,
+        "sha256": "7f18f870a67938a83df9801daafaabf936bbc21812d962d2a14c20e156f61dbf"
+      },
+      "holdout": {
+        "n": 2942,
+        "sha256": "73f274345f67c9f122e5ededdce3f0443b9a06f18cfe77702242474654e4891a"
+      },
+      "train": {
+        "n": 42417,
+        "sha256": "c3a04d38bc7bbd6dc87762ad68d99e578bd11575d2c29190641b152e1c0bf44a"
+      },
+      "valid": {
+        "n": 13177,
+        "sha256": "f39752fc20b4138d6a356cf1607466b030b710826294ea504ec3bdaa30a70755"
+      }
+    },
+    "overlaps": {
+      "gs_holdout": {
+        "clusters": 154,
+        "listings": 0,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 0
+      },
+      "gs_train": {
+        "clusters": 646,
+        "listings": 1609,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 1609
+      },
+      "gs_valid": {
+        "clusters": 646,
+        "listings": 821,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 821
+      },
+      "holdout_train": {
+        "clusters": 0,
+        "listings": 0,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 0
+      },
+      "holdout_valid": {
+        "clusters": 0,
+        "listings": 0,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 0
+      },
+      "valid_train": {
+        "clusters": 646,
+        "listings": 1057,
+        "pairs": 0,
+        "title_pairs": 0,
+        "titles": 1057
+      }
+    },
+    "raw_development": 82363,
+    "raw_test_in_dev": 2083,
+    "raw_train_valid_outside_test": 928,
+    "raw_train_valid_overlap": 971,
+    "raw_unique": 118056,
+    "seed": "wdc-phase3-v1"
+  },
+  "validation": {
+    "by_size": {
+      "11+": {
+        "accepted_precision": 0.5578947368421052,
+        "accepted_recall": 0.21828665568369027,
+        "actions": {
+          "accept": 475,
+          "reject": 220,
+          "review": 570
+        },
+        "correct_accept": 265,
+        "latency": {
+          "p50_us": 287.1,
+          "p95_us": 680.1
+        },
+        "mrr": 0.6320437469348698,
+        "n": 1265,
+        "no_match_false_accept_rate": 0.0784313725490196,
+        "review_rate": 0.4505928853754941,
+        "spurious_accept": 4,
+        "unique_top1": 0.47364085667215816,
+        "with_match": 1214,
+        "without_match": 51,
+        "wrong_selection": 206
+      },
+      "2-5": {
+        "accepted_precision": 0.6,
+        "accepted_recall": 0.23076923076923078,
+        "actions": {
+          "accept": 5,
+          "reject": 14,
+          "review": 2
+        },
+        "correct_accept": 3,
+        "latency": {
+          "p50_us": 96.7,
+          "p95_us": 158.0
+        },
+        "mrr": 0.7717948717948718,
+        "n": 21,
+        "no_match_false_accept_rate": 0.125,
+        "review_rate": 0.09523809523809523,
+        "spurious_accept": 1,
+        "unique_top1": 0.6153846153846154,
+        "with_match": 13,
+        "without_match": 8,
+        "wrong_selection": 1
+      },
+      "6-10": {
+        "accepted_precision": 0.6926070038910506,
+        "accepted_recall": 0.25035161744022505,
+        "actions": {
+          "accept": 257,
+          "reject": 217,
+          "review": 310
+        },
+        "correct_accept": 178,
+        "latency": {
+          "p50_us": 176.4,
+          "p95_us": 374.1
+        },
+        "mrr": 0.7178147255151475,
+        "n": 784,
+        "no_match_false_accept_rate": 0.1643835616438356,
+        "review_rate": 0.39540816326530615,
+        "spurious_accept": 12,
+        "unique_top1": 0.5893108298171589,
+        "with_match": 711,
+        "without_match": 73,
+        "wrong_selection": 67
+      }
+    },
+    "directed_edges": 26354,
+    "max_candidates": 45,
+    "pairwise": {
+      "accuracy": 0.9193291340972908,
+      "f1": 0.3490508266993264,
+      "false_match_rate": 0.021749917300694675,
+      "fn": 800,
+      "fp": 263,
+      "latency": {
+        "p50_us": 18.9,
+        "p95_us": 30.0
+      },
+      "n": 13177,
+      "precision": 0.5200729927007299,
+      "recall": 0.2626728110599078,
+      "tn": 11829,
+      "tp": 285
+    },
+    "queries": 2070,
+    "ranking": {
+      "accepted_precision": 0.6051560379918589,
+      "accepted_recall": 0.2301341589267286,
+      "actions": {
+        "accept": 737,
+        "reject": 451,
+        "review": 882
+      },
+      "correct_accept": 446,
+      "latency": {
+        "p50_us": 239.3,
+        "p95_us": 596.1
+      },
+      "mrr": 0.6644482517820098,
+      "n": 2070,
+      "no_match_false_accept_rate": 0.12878787878787878,
+      "review_rate": 0.4260869565217391,
+      "spurious_accept": 17,
+      "unique_top1": 0.5170278637770898,
+      "with_match": 1938,
+      "without_match": 132,
+      "wrong_selection": 274
+    },
+    "singleton_queries": 0
+  }
+}

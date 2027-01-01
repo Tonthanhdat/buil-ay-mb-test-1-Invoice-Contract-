@@ -1,0 +1,40 @@
+{
+  "Amazon-Google": {
+    "conflicting_pairs": 37,
+    "n": 11460,
+    "normalized_title_pairs": 10702,
+    "positive": 1167,
+    "purpose": "confirmation",
+    "sha256": [
+      "84ef5f7747296990a3775d2c8774949e720df643106b1b447682265f41929b26",
+      "baa53c43706e979441aaf653698bb477294b6fa16328fd272fcdc56ca040c094",
+      "fb4a50692f296435d9ecd4b310acc1318ff7d6d1e13924f0b211d1f906dacbef"
+    ],
+    "shared_titles": 0,
+    "unique_names": 3224
+  },
+  "Walmart-Amazon": {
+    "conflicting_pairs": 7,
+    "n": 10242,
+    "normalized_title_pairs": 10068,
+    "positive": 962,
+    "purpose": "reserved",
+    "sha256": [
+      "092fccd11c1cc1ffe54a702af276641218ce9506e6d60fb5a29a3c67d87892c3",
+      "4b07b12d5eb411736da03385d7543a34c77e5d9d364c25d67e987ebabc58c92c",
+      "85ee132c4e45073a4b5ab8168d5db8af3e354b7b46dae19fd111757c0a6a97f6"
+    ],
+    "shared_titles": 2,
+    "unique_names": 6812
+  },
+  "fields": [
+    "title"
+  ],
+  "splits": [
+    "train",
+    "valid",
+    "test"
+  ],
+  "url": "https://raw.githubusercontent.com/megagonlabs/ditto/52985564a93fb11308439516d3e17a033d43ec8f/data/er_magellan/Structured/",
+  "wdc_lock": "6f4ac912a06703601f8de40280fa1b81795d78d57ef8f1de3bff308ce503e02e"
+}

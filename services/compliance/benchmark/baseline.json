@@ -1,0 +1,816 @@
+{
+  "environment": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pydantic": "2.14.4",
+    "python": "3.13.3",
+    "rapidfuzz": "3.14.7"
+  },
+  "protocol": {
+    "accept_min": 0.82,
+    "latency": "perf_counter_ns, nearest rank, engine only, single process",
+    "review_min": 0.62,
+    "three_way": "strict, USD, 0% variance; HOLD -> REVIEW",
+    "warmup_calls": 100,
+    "wdc": "title or description; score > 82; no SKU"
+  },
+  "sha256": {
+    "20pair.zip": "7d23e706ed56d5e4ae53088251240725492a3b1e7425e3cee379c0edb1044d25",
+    "50pair.zip": "57fca0c66bd1d7a09298dfb5df4ed6428251487517e9cfbce209aad99388359d",
+    "80pair.zip": "b2044939cee5ea6f12148a2f3551508de3cb77660dfc91767c44daaf9d8a9c4a",
+    "engine.py": "0ef438507b7b956f9f3b9d6fe0984718f8ca101e656ab3f4febf2b09cb237a4a",
+    "ground_truth.json": "142e244e433fdb6ac4f3d4778de33ca786a258bddf40d150b0a0942a63c44d9d",
+    "models.py": "7ea83853517665c40da777d3feb417b9fa40c7591b5044ad5c84e96cb3b90b7b",
+    "test.jsonl": "7b045fe21d2dd3b305e9c2d2a1832107baf06d188aea630c7f84bc6a91412acc",
+    "train.jsonl": "8aa3a56728bf8a68767e13b5124e9dd4e2d35ec19c93b74964ad62f63912defd"
+  },
+  "three_way": {
+    "audit": {
+      "documents": 7500,
+      "invoice_duplicate_skus": 0,
+      "invoice_lines": 7980,
+      "invoice_missing_skus": 0,
+      "po_duplicate_skus": 0,
+      "po_lines": 7855,
+      "po_missing_skus": 0,
+      "present": 0
+    },
+    "incompatible": {
+      "damaged_goods_billed": "GRN acceptance",
+      "duplicate_invoice_submission": "duplicate history",
+      "invoice_arithmetic_error": "invoice total, not line arithmetic",
+      "minor_freight_within_tolerance": "freight and total tolerance",
+      "missing_warehouse_receipt": "GRN presence",
+      "partial_delivery_properly_billed": "GRN and partial delivery policy",
+      "short_shipment_overbilled": "GRN quantity",
+      "unapproved_freight_charge": "freight",
+      "vendor_entity_mismatch": "vendor identity",
+      "wrong_po_reference": "invoice PO reference rule"
+    },
+    "mode": "simulated_perfect_extraction_strict",
+    "splits": {
+      "test": {
+        "by_rule": {
+          "OUT_OF_CONTRACT": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 25
+          },
+          "PRICE_VARIANCE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 50
+          },
+          "QUANTITY_MISMATCH": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 30
+          }
+        },
+        "by_type": {
+          "none": {
+            "confusion": {
+              "PASS->PASS": 110
+            },
+            "decision_accuracy": 1.0,
+            "f1": null,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 19.8,
+              "p95_us": 28.3
+            },
+            "n": 110,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "tp": 0
+          },
+          "unapproved_over_shipment": {
+            "confusion": {
+              "REVIEW->REJECT": 30
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 22.2,
+              "p95_us": 30.9
+            },
+            "n": 30,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 30
+          },
+          "unit_price_hike": {
+            "confusion": {
+              "REVIEW->REJECT": 50
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 23.0,
+              "p95_us": 31.8
+            },
+            "n": 50,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 50
+          },
+          "unordered_line_item_on_invoice": {
+            "confusion": {
+              "REVIEW->REJECT": 25
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 26.6,
+              "p95_us": 33.6
+            },
+            "n": 25,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 25
+          }
+        },
+        "counts": {
+          "damaged_goods_billed": 30,
+          "duplicate_invoice_submission": 25,
+          "invoice_arithmetic_error": 30,
+          "minor_freight_within_tolerance": 40,
+          "missing_warehouse_receipt": 25,
+          "none": 110,
+          "partial_delivery_properly_billed": 30,
+          "short_shipment_overbilled": 50,
+          "unapproved_freight_charge": 35,
+          "unapproved_over_shipment": 30,
+          "unit_price_hike": 50,
+          "unordered_line_item_on_invoice": 25,
+          "vendor_entity_mismatch": 14,
+          "wrong_po_reference": 6
+        },
+        "coverage": 0.43,
+        "overall": {
+          "confusion": {
+            "PASS->PASS": 110,
+            "REVIEW->REJECT": 105
+          },
+          "decision_accuracy": 0.5116279069767442,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "latency": {
+            "p50_us": 22.3,
+            "p95_us": 31.3
+          },
+          "n": 215,
+          "pass_vs_block_accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 105
+        },
+        "total": 500
+      },
+      "train": {
+        "by_rule": {
+          "OUT_OF_CONTRACT": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 100
+          },
+          "PRICE_VARIANCE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 200
+          },
+          "QUANTITY_MISMATCH": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 120
+          }
+        },
+        "by_type": {
+          "none": {
+            "confusion": {
+              "PASS->PASS": 440
+            },
+            "decision_accuracy": 1.0,
+            "f1": null,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 19.1,
+              "p95_us": 26.9
+            },
+            "n": 440,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "tp": 0
+          },
+          "unapproved_over_shipment": {
+            "confusion": {
+              "REVIEW->REJECT": 120
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 21.0,
+              "p95_us": 29.8
+            },
+            "n": 120,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 120
+          },
+          "unit_price_hike": {
+            "confusion": {
+              "REVIEW->REJECT": 200
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 21.1,
+              "p95_us": 30.0
+            },
+            "n": 200,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 200
+          },
+          "unordered_line_item_on_invoice": {
+            "confusion": {
+              "REVIEW->REJECT": 100
+            },
+            "decision_accuracy": 0.0,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "latency": {
+              "p50_us": 24.1,
+              "p95_us": 32.7
+            },
+            "n": 100,
+            "pass_vs_block_accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 100
+          }
+        },
+        "counts": {
+          "damaged_goods_billed": 120,
+          "duplicate_invoice_submission": 100,
+          "invoice_arithmetic_error": 120,
+          "minor_freight_within_tolerance": 160,
+          "missing_warehouse_receipt": 100,
+          "none": 440,
+          "partial_delivery_properly_billed": 120,
+          "short_shipment_overbilled": 200,
+          "unapproved_freight_charge": 140,
+          "unapproved_over_shipment": 120,
+          "unit_price_hike": 200,
+          "unordered_line_item_on_invoice": 100,
+          "vendor_entity_mismatch": 42,
+          "wrong_po_reference": 38
+        },
+        "coverage": 0.43,
+        "overall": {
+          "confusion": {
+            "PASS->PASS": 440,
+            "REVIEW->REJECT": 420
+          },
+          "decision_accuracy": 0.5116279069767442,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "latency": {
+            "p50_us": 20.8,
+            "p95_us": 29.4
+          },
+          "n": 860,
+          "pass_vs_block_accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 420
+        },
+        "total": 2000
+      }
+    }
+  },
+  "wdc": {
+    "audit": {
+      "wdcproducts20cc80rnd000un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 184,
+        "review": 770
+      },
+      "wdcproducts20cc80rnd000un_train_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 19015,
+        "positive": 7963
+      },
+      "wdcproducts20cc80rnd000un_train_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 6000,
+        "positive": 1500
+      },
+      "wdcproducts20cc80rnd000un_train_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts20cc80rnd000un_valid_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500
+      },
+      "wdcproducts20cc80rnd000un_valid_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 3500,
+        "positive": 500
+      },
+      "wdcproducts20cc80rnd000un_valid_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts20cc80rnd050un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 194,
+        "review": 632
+      },
+      "wdcproducts20cc80rnd100un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 169,
+        "review": 619
+      },
+      "wdcproducts50cc50rnd000un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 167,
+        "review": 772
+      },
+      "wdcproducts50cc50rnd000un_train_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 19607,
+        "positive": 8339
+      },
+      "wdcproducts50cc50rnd000un_train_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 6000,
+        "positive": 1500
+      },
+      "wdcproducts50cc50rnd000un_train_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts50cc50rnd000un_valid_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500
+      },
+      "wdcproducts50cc50rnd000un_valid_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 3500,
+        "positive": 500
+      },
+      "wdcproducts50cc50rnd000un_valid_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts50cc50rnd050un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 160,
+        "review": 749
+      },
+      "wdcproducts50cc50rnd100un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 182,
+        "review": 740
+      },
+      "wdcproducts80cc20rnd000un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 168,
+        "review": 813
+      },
+      "wdcproducts80cc20rnd000un_train_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 19835,
+        "positive": 8471
+      },
+      "wdcproducts80cc20rnd000un_train_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 6000,
+        "positive": 1500
+      },
+      "wdcproducts80cc20rnd000un_train_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts80cc20rnd000un_valid_large.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500
+      },
+      "wdcproducts80cc20rnd000un_valid_medium.json.gz": {
+        "fallback_sides": 0,
+        "n": 3500,
+        "positive": 500
+      },
+      "wdcproducts80cc20rnd000un_valid_small.json.gz": {
+        "fallback_sides": 0,
+        "n": 2500,
+        "positive": 500
+      },
+      "wdcproducts80cc20rnd050un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 197,
+        "review": 835
+      },
+      "wdcproducts80cc20rnd100un_gs.json.gz": {
+        "fallback_sides": 0,
+        "n": 4500,
+        "positive": 500,
+        "positive_review": 169,
+        "review": 766
+      }
+    },
+    "conflicting_hard_flags": 3,
+    "gold_development_overlap": 2083,
+    "pooled": {
+      "accuracy": 0.882320987654321,
+      "errors": {
+        "fn_color_conflict": 13,
+        "fn_low_similarity": 1187,
+        "fn_model_conflict": 517,
+        "fn_review_band": 1576,
+        "fn_size_conflict": 8,
+        "fp_high_similarity": 1419,
+        "fp_token_subset": 46
+      },
+      "f1": 0.33472920156337244,
+      "false_match_rate": 0.04069444444444444,
+      "fn": 3301,
+      "fp": 1465,
+      "latency": {
+        "p50_us": 21.3,
+        "p95_us": 34.8
+      },
+      "n": 40500,
+      "precision": 0.45007507507507505,
+      "recall": 0.26644444444444443,
+      "tn": 34535,
+      "tp": 1199
+    },
+    "pooled_hard_negatives": {
+      "accuracy": 0.9457407407407408,
+      "errors": {
+        "fp_high_similarity": 1419,
+        "fp_token_subset": 46
+      },
+      "f1": 0.0,
+      "false_match_rate": 0.05425925925925926,
+      "fn": 0,
+      "fp": 1465,
+      "latency": {
+        "p50_us": 21.0,
+        "p95_us": 34.9
+      },
+      "n": 27000,
+      "precision": 0.0,
+      "recall": null,
+      "tn": 25535,
+      "tp": 0
+    },
+    "pooled_other_negatives": {
+      "accuracy": 1.0,
+      "errors": {},
+      "f1": null,
+      "false_match_rate": 0.0,
+      "fn": 0,
+      "fp": 0,
+      "latency": {
+        "p50_us": 21.5,
+        "p95_us": 34.2
+      },
+      "n": 9000,
+      "precision": null,
+      "recall": null,
+      "tn": 9000,
+      "tp": 0
+    },
+    "settings": {
+      "wdcproducts20cc80rnd000un_gs.json.gz": {
+        "accuracy": 0.8917777777777778,
+        "errors": {
+          "fn_low_similarity": 123,
+          "fn_model_conflict": 64,
+          "fn_review_band": 182,
+          "fn_size_conflict": 3,
+          "fp_high_similarity": 114,
+          "fp_token_subset": 1
+        },
+        "f1": 0.3445491251682369,
+        "false_match_rate": 0.02875,
+        "fn": 372,
+        "fp": 115,
+        "latency": {
+          "p50_us": 21.0,
+          "p95_us": 35.8
+        },
+        "n": 4500,
+        "precision": 0.5267489711934157,
+        "recall": 0.256,
+        "tn": 3885,
+        "tp": 128
+      },
+      "wdcproducts20cc80rnd050un_gs.json.gz": {
+        "accuracy": 0.9026666666666666,
+        "errors": {
+          "fn_low_similarity": 105,
+          "fn_model_conflict": 60,
+          "fn_review_band": 194,
+          "fn_size_conflict": 2,
+          "fp_high_similarity": 75,
+          "fp_token_subset": 2
+        },
+        "f1": 0.388268156424581,
+        "false_match_rate": 0.01925,
+        "fn": 361,
+        "fp": 77,
+        "latency": {
+          "p50_us": 20.8,
+          "p95_us": 32.7
+        },
+        "n": 4500,
+        "precision": 0.6435185185185185,
+        "recall": 0.278,
+        "tn": 3923,
+        "tp": 139
+      },
+      "wdcproducts20cc80rnd100un_gs.json.gz": {
+        "accuracy": 0.8991111111111111,
+        "errors": {
+          "fn_color_conflict": 1,
+          "fn_low_similarity": 101,
+          "fn_model_conflict": 62,
+          "fn_review_band": 168,
+          "fn_size_conflict": 1,
+          "fp_high_similarity": 117,
+          "fp_token_subset": 4
+        },
+        "f1": 0.42385786802030456,
+        "false_match_rate": 0.03025,
+        "fn": 333,
+        "fp": 121,
+        "latency": {
+          "p50_us": 20.5,
+          "p95_us": 33.0
+        },
+        "n": 4500,
+        "precision": 0.5798611111111112,
+        "recall": 0.334,
+        "tn": 3879,
+        "tp": 167
+      },
+      "wdcproducts50cc50rnd000un_gs.json.gz": {
+        "accuracy": 0.8831111111111111,
+        "errors": {
+          "fn_color_conflict": 1,
+          "fn_low_similarity": 162,
+          "fn_model_conflict": 60,
+          "fn_review_band": 166,
+          "fp_high_similarity": 136,
+          "fp_token_subset": 1
+        },
+        "f1": 0.2967914438502674,
+        "false_match_rate": 0.03425,
+        "fn": 389,
+        "fp": 137,
+        "latency": {
+          "p50_us": 20.7,
+          "p95_us": 35.3
+        },
+        "n": 4500,
+        "precision": 0.4475806451612903,
+        "recall": 0.222,
+        "tn": 3863,
+        "tp": 111
+      },
+      "wdcproducts50cc50rnd050un_gs.json.gz": {
+        "accuracy": 0.8848888888888888,
+        "errors": {
+          "fn_color_conflict": 2,
+          "fn_low_similarity": 118,
+          "fn_model_conflict": 55,
+          "fn_review_band": 159,
+          "fn_size_conflict": 1,
+          "fp_high_similarity": 180,
+          "fp_token_subset": 3
+        },
+        "f1": 0.3891509433962264,
+        "false_match_rate": 0.04575,
+        "fn": 335,
+        "fp": 183,
+        "latency": {
+          "p50_us": 22.3,
+          "p95_us": 36.6
+        },
+        "n": 4500,
+        "precision": 0.47413793103448276,
+        "recall": 0.33,
+        "tn": 3817,
+        "tp": 165
+      },
+      "wdcproducts50cc50rnd100un_gs.json.gz": {
+        "accuracy": 0.88,
+        "errors": {
+          "fn_color_conflict": 2,
+          "fn_low_similarity": 124,
+          "fn_model_conflict": 53,
+          "fn_review_band": 180,
+          "fn_size_conflict": 1,
+          "fp_high_similarity": 172,
+          "fp_token_subset": 8
+        },
+        "f1": 0.34146341463414637,
+        "false_match_rate": 0.045,
+        "fn": 360,
+        "fp": 180,
+        "latency": {
+          "p50_us": 21.4,
+          "p95_us": 33.4
+        },
+        "n": 4500,
+        "precision": 0.4375,
+        "recall": 0.28,
+        "tn": 3820,
+        "tp": 140
+      },
+      "wdcproducts80cc20rnd000un_gs.json.gz": {
+        "accuracy": 0.8617777777777778,
+        "errors": {
+          "fn_low_similarity": 182,
+          "fn_model_conflict": 70,
+          "fn_review_band": 168,
+          "fp_high_similarity": 196,
+          "fp_token_subset": 6
+        },
+        "f1": 0.20460358056265984,
+        "false_match_rate": 0.0505,
+        "fn": 420,
+        "fp": 202,
+        "latency": {
+          "p50_us": 22.0,
+          "p95_us": 37.5
+        },
+        "n": 4500,
+        "precision": 0.28368794326241137,
+        "recall": 0.16,
+        "tn": 3798,
+        "tp": 80
+      },
+      "wdcproducts80cc20rnd050un_gs.json.gz": {
+        "accuracy": 0.8695555555555555,
+        "errors": {
+          "fn_color_conflict": 3,
+          "fn_low_similarity": 121,
+          "fn_model_conflict": 50,
+          "fn_review_band": 194,
+          "fp_high_similarity": 205,
+          "fp_token_subset": 14
+        },
+        "f1": 0.3102232667450059,
+        "false_match_rate": 0.05475,
+        "fn": 368,
+        "fp": 219,
+        "latency": {
+          "p50_us": 21.4,
+          "p95_us": 33.4
+        },
+        "n": 4500,
+        "precision": 0.37606837606837606,
+        "recall": 0.264,
+        "tn": 3781,
+        "tp": 132
+      },
+      "wdcproducts80cc20rnd100un_gs.json.gz": {
+        "accuracy": 0.868,
+        "errors": {
+          "fn_color_conflict": 4,
+          "fn_low_similarity": 151,
+          "fn_model_conflict": 43,
+          "fn_review_band": 165,
+          "fp_high_similarity": 224,
+          "fp_token_subset": 7
+        },
+        "f1": 0.315668202764977,
+        "false_match_rate": 0.05775,
+        "fn": 363,
+        "fp": 231,
+        "latency": {
+          "p50_us": 21.2,
+          "p95_us": 34.3
+        },
+        "n": 4500,
+        "precision": 0.37228260869565216,
+        "recall": 0.274,
+        "tn": 3769,
+        "tp": 137
+      }
+    },
+    "unique": {
+      "accuracy": 0.8925508259212198,
+      "errors": {
+        "fn_color_conflict": 9,
+        "fn_low_similarity": 1002,
+        "fn_model_conflict": 444,
+        "fn_review_band": 1372,
+        "fn_size_conflict": 6,
+        "fp_high_similarity": 1191,
+        "fp_token_subset": 35
+      },
+      "f1": 0.3373061224489796,
+      "false_match_rate": 0.03615452668829254,
+      "fn": 2833,
+      "fp": 1226,
+      "latency": {
+        "p50_us": 21.3,
+        "p95_us": 34.7
+      },
+      "n": 37776,
+      "precision": 0.4572819831783975,
+      "recall": 0.26720124159337816,
+      "tn": 32684,
+      "tp": 1033
+    },
+    "unique_all": 118056,
+    "within_archive_overlap": {
+      "20pair.zip": {
+        "train_gs": 140,
+        "train_valid": 0,
+        "valid_gs": 31
+      },
+      "50pair.zip": {
+        "train_gs": 167,
+        "train_valid": 0,
+        "valid_gs": 35
+      },
+      "80pair.zip": {
+        "train_gs": 190,
+        "train_valid": 0,
+        "valid_gs": 37
+      }
+    }
+  }
+}

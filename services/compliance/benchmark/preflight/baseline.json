@@ -1,0 +1,939 @@
+{
+  "manifest_sha256": "6f4ac912a06703601f8de40280fa1b81795d78d57ef8f1de3bff308ce503e02e",
+  "pydantic": "2.14.4",
+  "python": "3.13.3",
+  "rapidfuzz": "3.14.7",
+  "synthetic_compliance": {
+    "by_code": {
+      "ARITHMETIC_ERROR": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "CURRENCY_MISMATCH": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "LINE_MATCH_REVIEW": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "MISSING_CURRENCY": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "MISSING_NET_TERMS": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "MISSING_TAX_RATE": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "NO_ITEMS": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "OUT_OF_CONTRACT": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "PAYMENT_TERMS_MISMATCH": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "PRICE_VARIANCE": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 120
+      },
+      "QUANTITY_MISMATCH": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 72
+      },
+      "TAX_RATE_MISMATCH": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "UNPARSED_ROW": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      }
+    },
+    "by_scenario": {
+      "ambiguous": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 100.4,
+          "p95_us": 150.4
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "clean": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 24
+        },
+        "exact_issues": 24,
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 24.5,
+          "p95_us": 37.9
+        },
+        "n": 24,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "currency": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 26.9,
+          "p95_us": 37.1
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "empty": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 4.6,
+          "p95_us": 6.5
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "line_arithmetic": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 26.8,
+          "p95_us": 39.3
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "missing_currency": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 22.3,
+          "p95_us": 88.4
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "missing_net_terms": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 26.3,
+          "p95_us": 52.0
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "missing_sku_clean": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 24
+        },
+        "exact_issues": 24,
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 70.7,
+          "p95_us": 106.3
+        },
+        "n": 24,
+        "precision": null,
+        "recall": null,
+        "tp": 0
+      },
+      "missing_tax_rate": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 21.7,
+          "p95_us": 37.6
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "mixed": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 26.1,
+          "p95_us": 41.9
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 72
+      },
+      "over_quantity": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 26.1,
+          "p95_us": 36.2
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "price_above": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 19.8,
+          "p95_us": 37.4
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "price_at_lower_limit": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 30.7,
+          "p95_us": 57.2
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "price_at_upper_limit": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 24.3,
+          "p95_us": 43.3
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "price_below": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 29.6,
+          "p95_us": 37.5
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "tax": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 25.4,
+          "p95_us": 39.1
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "terms": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 21.7,
+          "p95_us": 37.2
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "uncertain": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REVIEW->REVIEW": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 19.0,
+          "p95_us": 37.2
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "under_quantity": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 25.6,
+          "p95_us": 37.4
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      },
+      "unlisted": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "REJECT->REJECT": 24
+        },
+        "exact_issues": 24,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 20.6,
+          "p95_us": 36.2
+        },
+        "n": 24,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24
+      }
+    },
+    "overall": {
+      "decision_accuracy": 1.0,
+      "decisions": {
+        "PASS->PASS": 96,
+        "REJECT->REJECT": 192,
+        "REVIEW->REVIEW": 192
+      },
+      "exact_issues": 480,
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "latency": {
+        "p50_us": 26.3,
+        "p95_us": 91.7
+      },
+      "n": 480,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 480
+    }
+  },
+  "synthetic_robustness": {
+    "by_scenario": {
+      "abbreviation": {
+        "decision_accuracy": 0.6,
+        "decisions": {
+          "PASS->PASS": 96,
+          "PASS->REVIEW": 96,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 144,
+        "f1": 0.5,
+        "fn": 0,
+        "fp": 96,
+        "latency": {
+          "p50_us": 82.6,
+          "p95_us": 126.2
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 96,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 0.5,
+          "reject": 48,
+          "review": 96,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "abbreviation_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 9.1,
+          "p95_us": 11.0
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "clean": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 8.9,
+          "p95_us": 10.9
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_attributes": {
+        "decision_accuracy": 0.2,
+        "decisions": {
+          "PASS->REVIEW": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 48,
+        "f1": 0.3333333333333333,
+        "fn": 0,
+        "fp": 192,
+        "latency": {
+          "p50_us": 86.2,
+          "p95_us": 124.5
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 48,
+          "review": 192,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.2,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_attributes_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 9.0,
+          "p95_us": 11.8
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "missing_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 96.1,
+          "p95_us": 135.3
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "ocr": {
+        "decision_accuracy": 0.2,
+        "decisions": {
+          "PASS->REJECT": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 48,
+        "f1": 0.3333333333333333,
+        "fn": 0,
+        "fp": 192,
+        "latency": {
+          "p50_us": 87.3,
+          "p95_us": 122.4
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 240,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.2,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "ocr_with_sku": {
+        "decision_accuracy": 1.0,
+        "decisions": {
+          "PASS->PASS": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 240,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency": {
+          "p50_us": 9.1,
+          "p95_us": 10.8
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 192,
+          "no_match_false_accept_rate": 0.0,
+          "precision": 1.0,
+          "present": 192,
+          "recall": 1.0,
+          "reject": 48,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 48
+      },
+      "wrong_collision": {
+        "decision_accuracy": 0.6125,
+        "decisions": {
+          "PASS->PASS": 136,
+          "PASS->REJECT": 56,
+          "REJECT->PASS": 37,
+          "REJECT->REJECT": 11
+        },
+        "exact_issues": 64,
+        "f1": 0.0,
+        "fn": 48,
+        "fp": 156,
+        "latency": {
+          "p50_us": 10.0,
+          "p95_us": 12.1
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 1.0,
+          "precision": 0.0,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 67,
+          "review": 0,
+          "silent_wrong_pass": 173,
+          "spurious_accept": 48,
+          "wrong_selection": 192
+        },
+        "n": 240,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "wrong_unknown": {
+        "decision_accuracy": 0.2,
+        "decisions": {
+          "PASS->REJECT": 192,
+          "REJECT->REJECT": 48
+        },
+        "exact_issues": 48,
+        "f1": 0.3333333333333333,
+        "fn": 0,
+        "fp": 192,
+        "latency": {
+          "p50_us": 9.8,
+          "p95_us": 12.5
+        },
+        "matching": {
+          "absent": 48,
+          "correct_accept": 0,
+          "no_match_false_accept_rate": 0.0,
+          "precision": null,
+          "present": 192,
+          "recall": 0.0,
+          "reject": 240,
+          "review": 0,
+          "silent_wrong_pass": 0,
+          "spurious_accept": 0,
+          "wrong_selection": 0
+        },
+        "n": 240,
+        "precision": 0.2,
+        "recall": 1.0,
+        "tp": 48
+      }
+    }
+  },
+  "wdc_validation": {
+    "by_size": {
+      "11+": {
+        "accepted_precision": 0.956989247311828,
+        "accepted_recall": 0.5245579567779961,
+        "actions": {
+          "accept": 279,
+          "reject": 20,
+          "review": 210
+        },
+        "correct_accept": 267,
+        "latency": {
+          "p50_us": 254.0,
+          "p95_us": 413.4
+        },
+        "mrr": 0.9569378176942028,
+        "n": 509,
+        "no_match_false_accept_rate": null,
+        "review_rate": 0.412573673870334,
+        "spurious_accept": 0,
+        "unique_top1": 0.7465618860510805,
+        "with_match": 509,
+        "without_match": 0,
+        "wrong_selection": 12
+      },
+      "2-5": {
+        "accepted_precision": 0.9318181818181818,
+        "accepted_recall": 0.39805825242718446,
+        "actions": {
+          "accept": 132,
+          "reject": 73,
+          "review": 122
+        },
+        "correct_accept": 123,
+        "latency": {
+          "p50_us": 73.3,
+          "p95_us": 119.2
+        },
+        "mrr": 0.9142934196332254,
+        "n": 327,
+        "no_match_false_accept_rate": 0.0,
+        "review_rate": 0.3730886850152905,
+        "spurious_accept": 0,
+        "unique_top1": 0.7993527508090615,
+        "with_match": 309,
+        "without_match": 18,
+        "wrong_selection": 9
+      },
+      "6-10": {
+        "accepted_precision": 0.9274447949526814,
+        "accepted_recall": 0.5077720207253886,
+        "actions": {
+          "accept": 317,
+          "reject": 38,
+          "review": 224
+        },
+        "correct_accept": 294,
+        "latency": {
+          "p50_us": 151.6,
+          "p95_us": 228.4
+        },
+        "mrr": 0.937371494366313,
+        "n": 579,
+        "no_match_false_accept_rate": null,
+        "review_rate": 0.38687392055267705,
+        "spurious_accept": 0,
+        "unique_top1": 0.7616580310880829,
+        "with_match": 579,
+        "without_match": 0,
+        "wrong_selection": 23
+      }
+    },
+    "directed_edges": 13078,
+    "max_candidates": 27,
+    "pairwise": {
+      "accuracy": 0.5610949686496406,
+      "f1": 0.4774217042971595,
+      "false_match_rate": 0.041463414634146344,
+      "fn": 2768,
+      "fp": 102,
+      "latency": {
+        "p50_us": 18.4,
+        "p95_us": 29.0
+      },
+      "n": 6539,
+      "precision": 0.9278131634819533,
+      "recall": 0.32140230448639373,
+      "tn": 2358,
+      "tp": 1311
+    },
+    "queries": 1440,
+    "ranking": {
+      "accepted_precision": 0.9395604395604396,
+      "accepted_recall": 0.4896206156048676,
+      "actions": {
+        "accept": 728,
+        "reject": 131,
+        "review": 556
+      },
+      "correct_accept": 684,
+      "latency": {
+        "p50_us": 165.1,
+        "p95_us": 348.7
+      },
+      "mrr": 0.9393959277817546,
+      "n": 1415,
+      "no_match_false_accept_rate": 0.0,
+      "review_rate": 0.39293286219081275,
+      "spurious_accept": 0,
+      "unique_top1": 0.7644953471725126,
+      "with_match": 1397,
+      "without_match": 18,
+      "wrong_selection": 44
+    },
+    "singleton_queries": 25
+  }
+}
