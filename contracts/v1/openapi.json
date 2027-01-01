@@ -5,6 +5,29 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Principal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/sessions": {
       "post": {
         "summary": "Create",
@@ -30,6 +53,75 @@
               }
             }
           },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/sessions/{sid}/retry": {
+      "post": {
+        "summary": "Retry Failed",
+        "operationId": "retry_failed_sessions__sid__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            },
+            "description": "OK"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -47,6 +139,11 @@
       "get": {
         "summary": "Get",
         "operationId": "get_sessions__sid__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "sid",
@@ -66,13 +163,13 @@
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/Completed"
-                    },
-                    {
-                      "$ref": "#/components/schemas/Failed"
+                      "$ref": "#/components/schemas/Snapshot"
                     },
                     {
                       "$ref": "#/components/schemas/Pending"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Failed"
                     }
                   ],
                   "title": "Response Get Sessions  Sid  Get"
@@ -97,6 +194,11 @@
       "get": {
         "summary": "Page",
         "operationId": "page_sessions__sid__pages__number__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "sid",
@@ -143,6 +245,11 @@
       "post": {
         "summary": "Decide",
         "operationId": "decide_sessions__sid__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "sid",
@@ -159,7 +266,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Review"
+                "$ref": "#/components/schemas/Decision"
               }
             }
           }
@@ -170,7 +277,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Completed"
+                  "$ref": "#/components/schemas/Snapshot"
                 }
               }
             }
@@ -192,6 +299,11 @@
       "get": {
         "summary": "Report",
         "operationId": "report_sessions__sid__report_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "sid",
@@ -203,6 +315,16 @@
             }
           },
           {
+            "name": "snapshot_hash",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Snapshot Hash"
+            }
+          },
+          {
             "name": "format",
             "in": "query",
             "required": false,
@@ -210,6 +332,22 @@
               "type": "string",
               "default": "json",
               "title": "Format"
+            }
+          },
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Id"
             }
           }
         ],
@@ -289,100 +427,53 @@
         ],
         "title": "Body_create_sessions_post"
       },
-      "Completed": {
+      "Decision": {
         "properties": {
           "schema_version": {
             "type": "string",
             "const": "1.0",
             "title": "Schema Version"
           },
-          "session_id": {
-            "type": "string",
-            "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
-            "title": "Session Id"
-          },
-          "status": {
-            "type": "string",
-            "const": "COMPLETED",
-            "title": "Status"
-          },
-          "poll_after_ms": {
-            "type": "integer",
-            "title": "Poll After Ms"
-          },
-          "contract_id": {
-            "type": "string",
-            "title": "Contract Id"
-          },
-          "invoice_sha256": {
-            "type": "string",
-            "title": "Invoice Sha256"
-          },
-          "contract_sha256": {
-            "type": "string",
-            "title": "Contract Sha256"
-          },
-          "pipeline_version": {
-            "type": "string",
-            "title": "Pipeline Version"
-          },
           "decision": {
             "type": "string",
             "enum": [
-              "PASS",
+              "APPROVE",
               "REVIEW",
               "REJECT"
             ],
             "title": "Decision"
           },
-          "latency_ms": {
-            "$ref": "#/components/schemas/Latency"
-          },
-          "discrepancies": {
-            "items": {
-              "$ref": "#/components/schemas/Issue"
-            },
-            "type": "array",
-            "title": "Discrepancies"
-          },
-          "artifacts": {
-            "$ref": "#/components/schemas/Artifacts"
-          },
-          "extraction": {
-            "$ref": "#/components/schemas/Extraction"
-          },
-          "draft_email": {
+          "note": {
             "type": "string",
-            "title": "Draft Email"
+            "title": "Note",
+            "default": ""
           },
-          "reviews": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Reviews"
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "snapshot_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Snapshot Hash"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason"
           }
         },
         "type": "object",
         "required": [
           "schema_version",
-          "session_id",
-          "status",
-          "poll_after_ms",
-          "contract_id",
-          "invoice_sha256",
-          "contract_sha256",
-          "pipeline_version",
           "decision",
-          "latency_ms",
-          "discrepancies",
-          "artifacts",
-          "extraction",
-          "draft_email",
-          "reviews"
+          "actor_id",
+          "snapshot_hash",
+          "reason"
         ],
-        "title": "Completed"
+        "title": "Decision"
       },
       "Evidence": {
         "properties": {
@@ -653,6 +744,30 @@
         ],
         "title": "Pending"
       },
+      "Principal": {
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.@-]{1,100}$",
+            "title": "Actor Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "viewer",
+              "operator",
+              "reviewer"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actor_id",
+          "role"
+        ],
+        "title": "Principal"
+      },
       "Receipt": {
         "properties": {
           "schema_version": {
@@ -689,35 +804,6 @@
           "poll_after_ms"
         ],
         "title": "Receipt"
-      },
-      "Review": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "1.0",
-            "title": "Schema Version"
-          },
-          "decision": {
-            "type": "string",
-            "enum": [
-              "APPROVE",
-              "REVIEW",
-              "REJECT"
-            ],
-            "title": "Decision"
-          },
-          "note": {
-            "type": "string",
-            "title": "Note",
-            "default": ""
-          }
-        },
-        "type": "object",
-        "required": [
-          "schema_version",
-          "decision"
-        ],
-        "title": "Review"
       },
       "Row": {
         "properties": {
@@ -763,6 +849,122 @@
         ],
         "title": "Row"
       },
+      "Snapshot": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version"
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^ses_[0-9]{8}_[0-9a-f]{12}$",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status"
+          },
+          "poll_after_ms": {
+            "type": "integer",
+            "title": "Poll After Ms"
+          },
+          "contract_id": {
+            "type": "string",
+            "title": "Contract Id"
+          },
+          "invoice_sha256": {
+            "type": "string",
+            "title": "Invoice Sha256"
+          },
+          "contract_sha256": {
+            "type": "string",
+            "title": "Contract Sha256"
+          },
+          "pipeline_version": {
+            "type": "string",
+            "title": "Pipeline Version"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "REVIEW",
+              "REJECT"
+            ],
+            "title": "Decision"
+          },
+          "latency_ms": {
+            "$ref": "#/components/schemas/Latency"
+          },
+          "discrepancies": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array",
+            "title": "Discrepancies"
+          },
+          "artifacts": {
+            "$ref": "#/components/schemas/Artifacts"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/Extraction"
+          },
+          "draft_email": {
+            "type": "string",
+            "title": "Draft Email"
+          },
+          "reviews": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Reviews"
+          },
+          "snapshot_hash": {
+            "type": "string",
+            "title": "Snapshot Hash"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "audit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "session_id",
+          "status",
+          "poll_after_ms",
+          "contract_id",
+          "invoice_sha256",
+          "contract_sha256",
+          "pipeline_version",
+          "decision",
+          "latency_ms",
+          "discrepancies",
+          "artifacts",
+          "extraction",
+          "draft_email",
+          "reviews",
+          "snapshot_hash",
+          "version"
+        ],
+        "title": "Snapshot"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -802,6 +1004,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }
